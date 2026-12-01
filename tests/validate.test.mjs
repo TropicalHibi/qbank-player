@@ -653,6 +653,72 @@ test('buildClaudeSummary lists high-confidence misses separately', () => {
 });
 
 /* ---------- prompt ---------- */
+import { reviewSubset, reviewCounts, stepInSubset, normalizeReview, REVIEW_KINDS } from '../js/session.js';
+section('Session: exam review (#14)');
+const reviewSet = mkSet(['r1', 'r2', 'r3', 'r4', 'r5', 'r6'].map((id) => mkQ(id)));
+const reviewSession = () => {
+  const s = buildSession(reviewSet, { mode: 'exam', seed: 1, shuffleQuestions: false, shuffleOptions: false });
+  s.items[0].chosen = 2;
+  s.items[2].chosen = 1;
+  s.items[3].chosen = 0;
+  s.items[1].flagged = true;
+  s.items[3].flagged = true;
+  return s;
+};
+test('new sessions are not reviewing', () => {
+  assert.equal(buildSession(reviewSet, { mode: 'exam', seed: 1 }).review, null);
+  assert.deepEqual(REVIEW_KINDS, ['unanswered', 'flagged', 'all']);
+});
+test('reviewSubset lists unanswered, flagged and all in block order', () => {
+  const s = reviewSession();
+  assert.deepEqual(reviewSubset(s, 'unanswered'), [1, 4, 5]);
+  assert.deepEqual(reviewSubset(s, 'flagged'), [1, 3]);
+  assert.deepEqual(reviewSubset(s, 'all'), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(reviewSubset(s, 'nope'), []);
+});
+test('reviewCounts', () => {
+  assert.deepEqual(reviewCounts(reviewSession()), { total: 6, answered: 3, unanswered: 3, flagged: 2 });
+});
+test('stepInSubset moves within the subset and stops at its ends', () => {
+  const list = [1, 4, 5];
+  assert.equal(stepInSubset(list, 1, 1), 4);
+  assert.equal(stepInSubset(list, 4, 1), 5);
+  assert.equal(stepInSubset(list, 5, 1), -1, 'no next after the last');
+  assert.equal(stepInSubset(list, 5, -1), 4);
+  assert.equal(stepInSubset(list, 1, -1), -1, 'no previous before the first');
+  assert.equal(stepInSubset(list, 2, 1), 4, 'from outside the list: next one after it');
+  assert.equal(stepInSubset(list, 2, -1), 1, 'from outside the list: previous one before it');
+  assert.equal(stepInSubset([], 0, 1), -1);
+});
+test('normalizeReview: missing, malformed or tutor state means not reviewing', () => {
+  const s = reviewSession();
+  assert.equal(normalizeReview(s), null, 'missing (older save)');
+  s.review = { view: 'grid', extra: 1 };
+  assert.deepEqual(normalizeReview(s), { view: 'grid' });
+  s.review = { view: 'subset', kind: 'flagged', list: [3, 1, 3, 99, -1, 1.5, 'x'] };
+  assert.deepEqual(normalizeReview(s), { view: 'subset', kind: 'flagged', list: [1, 3] }, 'indexes cleaned, sorted, deduped');
+  s.review = { view: 'subset', kind: 'flagged', list: [99] };
+  assert.equal(normalizeReview(s), null, 'empty subset');
+  s.review = { view: 'subset', kind: 'weird', list: [1] };
+  assert.equal(normalizeReview(s), null, 'unknown kind');
+  s.review = 'grid';
+  assert.equal(normalizeReview(s), null);
+  s.review = { view: 'grid' };
+  s.mode = 'tutor';
+  assert.equal(normalizeReview(s), null, 'tutor never reviews');
+});
+test('normalizeSession keeps a valid review state across a save', () => {
+  const s = reviewSession();
+  s.review = { view: 'subset', kind: 'unanswered', list: [1, 4, 5] };
+  const loaded = JSON.parse(JSON.stringify(s));
+  assert.ok(isSessionValid(reviewSet, loaded));
+  normalizeSession(reviewSet, loaded);
+  assert.deepEqual(loaded.review, { view: 'subset', kind: 'unanswered', list: [1, 4, 5] });
+  delete loaded.review;
+  normalizeSession(reviewSet, loaded);
+  assert.equal(loaded.review, null);
+});
+
 section('Prompt');
 test('fillPrompt substitutes every placeholder and embeds the schema', () => {
   const p = fillPrompt({ n: 12, style: 'comlex', topic: 'renal acid-base', options: 4, difficulty: 'hard' });

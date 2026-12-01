@@ -1227,6 +1227,73 @@ button.option {
 .quiz-footer .spacer {
   flex: 1;
 }
+/* ---------- exam review screen (#14) ---------- */
+.review-screen h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.4rem;
+}
+.review-screen h2:focus {
+  outline: none;
+}
+.review-counts {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 0.25rem;
+}
+.review-hint {
+  margin: 0 0 0.9rem;
+}
+.review-actions .spacer {
+  flex: 1;
+}
+.review-grid-title {
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin: 1.1rem 0 0.5rem;
+}
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+}
+/* Status is spelled out in each cell (and the flag has its own line), so it never relies on color. */
+.review-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+.review-cell.answered {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.review-cell.unanswered {
+  border-style: dashed;
+}
+.review-cell.current {
+  box-shadow: 0 0 0 2px var(--text);
+}
+.review-cell .rc-num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.review-cell .rc-flag {
+  color: var(--flag);
+  font-weight: 600;
+}
+.review-pos {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
 .flag-btn[aria-pressed='true'] {
   color: var(--flag);
   border-color: var(--flag);

@@ -6,10 +6,16 @@
 // strikes are stored as original indexes in `item.struck` and never affect scoring.
 // Confidence (optional, session.settings.askConfidence): a Low/Medium/High radio group
 // below the options; locking follows canSetConfidence() (tutor: on submit, exam: on submit).
+// Exam review screen (#14): Submit… (or Next on the last question) opens a grid of the
+// block instead of the question. From there the user can step through the unanswered,
+// flagged or all questions (Next/Previous stay inside that subset, with Back to review),
+// jump to any question, or submit. The state lives in session.review (see session.js), so
+// it survives a refresh. The block timer keeps running on the review screen; per-question
+// time does not.
 
 import { el, setChildren, showModal, announce, isDialogOpen, toast, nextId } from './dom.js';
 import { renderStem, renderImage, renderOptions, renderReveal, updateStrikes, rangeToOffsets, textOffset } from './render.js';
-import { indexById, answeredCount, toggleStrike, clearStrike, itemHighlights, asksConfidence, canSetConfidence, setConfidence, CONFIDENCE_LEVELS } from './session.js';
+import { indexById, answeredCount, toggleStrike, clearStrike, itemHighlights, asksConfidence, canSetConfidence, setConfidence, CONFIDENCE_LEVELS, reviewSubset, reviewCounts, stepInSubset } from './session.js';
 import { formatClock, addRange, removeRangeAt, LETTERS } from './util.js';
 import { createLabPanel } from './labpanel.js';
 import { createCalcPanel } from './calcpanel.js';
@@ -21,6 +27,7 @@ const MAX_TICK_GAP_MS = 5000; // ignore gaps from sleep/suspend
 const CONF_KEYS = { q: 'low', w: 'medium', r: 'high' };
 const CONF_KEY_OF = { low: 'Q', medium: 'W', high: 'R' };
 const CONF_LABEL = { low: 'Low', medium: 'Medium', high: 'High' };
+const SUBSET_LABEL = { unanswered: 'unanswered', flagged: 'flagged', all: 'all questions' };
 
 export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
   const byId = indexById(set);
@@ -43,13 +50,17 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
 
   let idx = Math.min(Math.max(0, session.current | 0), N - 1);
   if (!canVisit(idx)) idx = frontier();
+  if (!exam) session.review = null;
+  const onGrid = () => !!session.review && session.review.view === 'grid';
+  const inSubset = () => (session.review && session.review.view === 'subset' ? session.review : null);
+  if (inSubset() && !inSubset().list.includes(idx)) idx = inSubset().list[0];
 
   /* ----- skeleton ----- */
   const qCount = el('span', { class: 'q-count', attrs: { 'aria-hidden': 'true' } });
   const timerTotal = el('span', { class: 'timer', attrs: { role: 'timer' } });
   const timerQ = el('span', { class: 'timer' });
   const exitBtn = el('button', { class: 'btn btn-sm btn-ghost', type: 'button', text: 'Save & exit', on: { click: exitQuiz } });
-  const endBtn = el('button', { class: 'btn btn-sm', type: 'button', text: exam ? 'Submit…' : 'End session…', on: { click: exam ? confirmSubmit : confirmEnd } });
+  const endBtn = el('button', { class: 'btn btn-sm', type: 'button', text: exam ? 'Submit…' : 'End session…', on: { click: exam ? openReview : confirmEnd } });
   // Top-bar tools (#13) open in a side drawer; only one is open at a time.
   const labs = createLabPanel();
   const labsBtn = el('button', {
@@ -105,11 +116,36 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
   document.body.append(hlBtn);
   let pendingHl = null;
   const feedbackLive = el('div', { class: 'sr-only', attrs: { 'aria-live': 'assertive', 'aria-atomic': 'true' } });
-  const prevBtn = el('button', { class: 'btn', type: 'button', text: '← Previous', on: { click: () => go(idx - 1) } });
+  const prevBtn = el('button', { class: 'btn', type: 'button', text: '← Previous', on: { click: () => step(-1) } });
   const flagBtn = el('button', { class: 'btn flag-btn', type: 'button', on: { click: toggleFlag } });
   const submitBtn = exam ? null : el('button', { class: 'btn btn-primary submit-answer', type: 'button', text: 'Submit answer', on: { click: submitAnswer } });
   const nextBtn = el('button', { class: 'btn btn-primary', type: 'button', on: { click: next } });
-  const footer = el('div', { class: 'quiz-footer' }, prevBtn, flagBtn, el('span', { class: 'spacer' }), submitBtn, nextBtn);
+  const reviewPos = el('span', { class: 'review-pos', hidden: true });
+  const backBtn = el('button', { class: 'btn back-to-review', type: 'button', text: 'Back to review', hidden: true, on: { click: openReview } });
+  const footer = el('div', { class: 'quiz-footer' }, prevBtn, flagBtn, reviewPos, el('span', { class: 'spacer' }), backBtn, submitBtn, nextBtn);
+
+  /* ----- exam review screen ----- */
+  const reviewHeading = el('h2', { id: nextId('review-title'), attrs: { tabindex: '-1' }, text: 'Review your answers' });
+  const reviewCountsEl = el('p', { class: 'review-counts' });
+  const reviewUnansweredBtn = el('button', { class: 'btn', type: 'button', text: 'Review unanswered', on: { click: () => reviewKind('unanswered') } });
+  const reviewFlaggedBtn = el('button', { class: 'btn', type: 'button', text: 'Review flagged', on: { click: () => reviewKind('flagged') } });
+  const reviewAllBtn = el('button', { class: 'btn', type: 'button', text: 'Review all', on: { click: () => reviewKind('all') } });
+  const submitExamBtn = el('button', { class: 'btn btn-primary', type: 'button', text: 'Submit exam', on: { click: confirmSubmit } });
+  const reviewGridLabel = nextId('review-grid');
+  const reviewGrid = el('div', { class: 'review-grid', attrs: { role: 'group', 'aria-labelledby': reviewGridLabel } });
+  const reviewPanel = exam
+    ? el(
+        'section',
+        { class: 'review-screen card', hidden: true, attrs: { 'aria-labelledby': reviewHeading.id } },
+        reviewHeading,
+        reviewCountsEl,
+        el('p', { class: 'muted review-hint', text: 'Select a question to go to it. Unanswered questions will be marked incorrect.' }),
+        el('div', { class: 'btn-row review-actions' }, reviewUnansweredBtn, reviewFlaggedBtn, reviewAllBtn, el('span', { class: 'spacer' }), submitExamBtn),
+        el('h3', { class: 'review-grid-title', id: reviewGridLabel, text: 'Questions in this block' }),
+        reviewGrid
+      )
+    : null;
+
   const help = el(
     'p',
     { class: 'kbd-help' },
@@ -127,7 +163,7 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
     el('kbd', { text: 'Shift' }),
     '+letter/number, right-click or long-press strike out · ',
     el('kbd', { text: 'Enter' }),
-    exam ? ' next/submit · ' : ' submit answer, then next · ',
+    exam ? ' next (on the last question: review screen) · ' : ' submit answer, then next · ',
     askConf ? [el('kbd', { text: 'Q' }), el('kbd', { text: 'W' }), el('kbd', { text: 'R' }), ' confidence low/medium/high (again to clear) · '] : null,
     el('kbd', { text: 'F' }),
     ' flag · ',
@@ -139,7 +175,14 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
     el('kbd', { text: 'Esc' }),
     ' close a dialog, the lab values or the calculator · select text in the question to highlight it, click a highlight to remove it'
   );
-  root.replaceChildren(bar, progress, nav, card, feedbackLive, footer, help);
+  root.replaceChildren(...[bar, progress, nav, card, reviewPanel, feedbackLive, footer, help].filter(Boolean));
+  const questionParts = [progress, nav, card, footer, help];
+
+  /** Show the question (false) or the exam review screen (true). */
+  function setScreen(grid) {
+    for (const n of questionParts) n.hidden = grid;
+    if (reviewPanel) reviewPanel.hidden = !grid;
+  }
 
   /* ----- rendering ----- */
   function render({ focus = 'none' } = {}) {
@@ -163,14 +206,20 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
       });
     }
     hideHlButton();
+    setScreen(false);
     setChildren(card, el('div', { class: 'q-head' }, heading, toolbar), renderStem(q, it), renderImage(q, idx + 1), options, askConf ? renderConfidence(it) : null, feedback, ...(reveal ? renderReveal(q, idx + 1) : []));
     clearHlBtn.disabled = !itemHighlights(it).length;
 
     flagBtn.setAttribute('aria-pressed', String(!!it.flagged));
     flagBtn.textContent = it.flagged ? '⚑ Flagged' : '⚐ Flag';
-    prevBtn.disabled = !canVisit(idx - 1);
+    const sub = inSubset();
+    prevBtn.disabled = sub ? stepInSubset(sub.list, idx, -1) === -1 : !canVisit(idx - 1);
+    backBtn.hidden = !sub;
+    reviewPos.hidden = !sub;
+    if (sub) reviewPos.textContent = `Reviewing ${SUBSET_LABEL[sub.kind]}: ${sub.list.indexOf(idx) + 1} of ${sub.list.length}`;
     if (exam) {
-      nextBtn.textContent = idx === N - 1 ? 'Review & submit' : 'Next →';
+      if (sub) nextBtn.textContent = stepInSubset(sub.list, idx, 1) === -1 ? 'Review screen' : 'Next →';
+      else nextBtn.textContent = idx === N - 1 ? 'Review & submit' : 'Next →';
       nextBtn.disabled = false;
     } else {
       nextBtn.textContent = idx === N - 1 ? 'Finish' : 'Next →';
@@ -307,7 +356,7 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
               'aria-label': [`Question ${i + 1}`, status, it.flagged && 'flagged', !visitable && 'locked'].filter(Boolean).join(', '),
               'aria-current': i === idx ? 'step' : null,
             },
-            on: { click: () => go(i) },
+            on: { click: () => jump(i) },
           },
           String(i + 1),
           it.flagged ? el('span', { class: 'flag-dot', attrs: { 'aria-hidden': 'true' }, text: '⚑' }) : null,
@@ -323,7 +372,7 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
       timerTotal.textContent = `⏱ ${formatClock(Math.max(0, rem))} left`;
       timerTotal.classList.toggle('over', rem < 60000);
       const qrem = session.timerSec * 1000 - items[idx].timeMs;
-      timerQ.hidden = false;
+      timerQ.hidden = onGrid();
       timerQ.textContent = qrem >= 0 ? `· this question ${formatClock(qrem)}` : `· this question +${formatClock(-qrem)} over`;
       timerQ.classList.toggle('over', qrem < 0);
     } else {
@@ -340,7 +389,7 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
     if (paused || session.finished || destroyed || d > MAX_TICK_GAP_MS) return;
     session.elapsedMs += d;
     const it = items[idx];
-    if (exam || it.chosen === null) it.timeMs += d;
+    if (!onGrid() && (exam || it.chosen === null)) it.timeMs += d;
   }
 
   function save() {
@@ -379,6 +428,81 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
     accrue();
     idx = i;
     render({ focus });
+    save();
+  }
+
+  /** Previous (-1) or next (1) question, staying inside the review subset when there is one. */
+  function step(dir) {
+    const sub = inSubset();
+    if (!sub) return go(idx + dir);
+    const j = stepInSubset(sub.list, idx, dir);
+    if (j !== -1) go(j);
+  }
+
+  /** Navigator click: leaving the subset widens the review to all questions. */
+  function jump(i) {
+    const sub = inSubset();
+    if (sub && !sub.list.includes(i)) {
+      session.review = { view: 'subset', kind: 'all', list: reviewSubset(session, 'all') };
+      if (i === idx) render();
+    }
+    go(i);
+  }
+
+  /* ----- exam review screen ----- */
+  function openReview() {
+    if (!exam || session.finished || destroyed) return;
+    accrue();
+    session.review = { view: 'grid' };
+    showReview();
+    save();
+  }
+
+  function showReview() {
+    hideHlButton();
+    setScreen(true);
+    renderReview();
+    updateTimers();
+    reviewHeading.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    const c = reviewCounts(session);
+    announce(`Review screen. ${c.answered} answered, ${c.unanswered} unanswered, ${c.flagged} flagged.`);
+  }
+
+  function renderReview() {
+    const c = reviewCounts(session);
+    reviewCountsEl.textContent = `${c.answered} answered · ${c.unanswered} unanswered · ${c.flagged} flagged`;
+    reviewUnansweredBtn.disabled = !c.unanswered;
+    reviewFlaggedBtn.disabled = !c.flagged;
+    reviewGrid.replaceChildren(
+      ...items.map((it, i) => {
+        const ans = it.chosen !== null;
+        return el(
+          'button',
+          {
+            class: ['review-cell', ans ? 'answered' : 'unanswered', it.flagged && 'flagged', i === idx && 'current'],
+            type: 'button',
+            attrs: { 'aria-label': [`Question ${i + 1}`, ans ? 'answered' : 'unanswered', it.flagged && 'flagged'].filter(Boolean).join(', ') },
+            on: { click: () => enterSubset({ view: 'subset', kind: 'all', list: reviewSubset(session, 'all') }, i) },
+          },
+          el('span', { class: 'rc-num', text: String(i + 1) }),
+          el('span', { class: 'rc-status', text: ans ? '● Answered' : '○ Unanswered' }),
+          it.flagged ? el('span', { class: 'rc-flag', text: '⚑ Flagged' }) : null
+        );
+      })
+    );
+  }
+
+  function reviewKind(kind) {
+    const list = reviewSubset(session, kind);
+    if (list.length) enterSubset({ view: 'subset', kind, list }, list[0]);
+  }
+
+  function enterSubset(review, i) {
+    accrue();
+    session.review = review;
+    idx = i;
+    render({ focus: 'heading' });
     save();
   }
 
@@ -515,8 +639,10 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
 
   function next() {
     if (exam) {
-      if (idx < N - 1) go(idx + 1);
-      else confirmSubmit();
+      const sub = inSubset();
+      const j = sub ? stepInSubset(sub.list, idx, 1) : idx < N - 1 ? idx + 1 : -1;
+      if (j !== -1) go(j);
+      else openReview();
       return;
     }
     if (items[idx].chosen === null) {
@@ -569,6 +695,7 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
   function finish() {
     if (session.finished) return;
     accrue();
+    session.review = null;
     session.finished = true;
     session.finishedAt = Date.now();
     save();
@@ -603,6 +730,7 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
     }
     // Inside a drawer (the lab table, the calculator keypad, a close button), keys belong to the drawer.
     if (t && t.closest && t.closest('.drawer')) return;
+    if (onGrid()) return; // the review screen's buttons handle their own keys
     if (!e.shiftKey && (k === 'f' || k === 'F')) {
       e.preventDefault();
       toggleFlag();
@@ -640,10 +768,10 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
     }
     if (k === 'ArrowRight') {
       e.preventDefault();
-      go(idx + 1);
+      step(1);
     } else if (k === 'ArrowLeft') {
       e.preventDefault();
-      go(idx - 1);
+      step(-1);
     }
   }
 
@@ -654,7 +782,8 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
   window.addEventListener('pagehide', onPageHide);
   const timer = setInterval(tick, TICK_MS);
 
-  render({ focus: 'heading' });
+  if (onGrid()) showReview();
+  else render({ focus: 'heading' });
 
   return {
     destroy() {
