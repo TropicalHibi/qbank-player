@@ -170,6 +170,39 @@ try {
       assert.match(await page.$eval('.option[data-display="1"]', (b) => b.className), /\b(correct|incorrect)\b/, 'the changed pick was graded');
       log('tutor confirm-before-submit: empty Enter toast, select → change → submit → reveal');
     } else {
+      if (i === 3) {
+        // Lab values drawer (#20): L opens it, typing in its search doesn't reach the quiz,
+        // Esc closes it, and letter keys pick options again.
+        await page.evaluate(() => document.activeElement?.blur());
+        await page.keyboard.press('l');
+        await page.waitForSelector('.labs-drawer:not([hidden])');
+        assert.equal(await page.getAttribute('.labs-btn', 'aria-expanded'), 'true');
+        assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('labs-search')), true, 'search box has focus');
+        assert.equal(await page.inputValue('.labs-search'), '', 'the L that opened it is not typed into the search');
+        const card = await page.$eval('.question-card', (x) => x.getBoundingClientRect().right);
+        const drawerLeft = await page.$eval('.labs-drawer', (x) => x.getBoundingClientRect().left);
+        assert.ok(card <= drawerLeft + 1, `drawer doesn't cover the question on desktop (${card} vs ${drawerLeft})`);
+        await a11y('labs');
+        await page.keyboard.type('sodium'); // "d" is an option letter: must stay in the search box
+        assert.deepEqual(await page.$$eval('.labs-table tbody th', (x) => x.map((t) => t.textContent)), ['Sodium (Na⁺)']);
+        assert.match(await page.textContent('.labs-status'), /^1 of \d+ tests match$/);
+        assert.equal(await page.$('.option.pending'), null, 'typing in the search does not pick an option');
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('.labs-drawer', { state: 'hidden' });
+        assert.equal(await page.getAttribute('.labs-btn', 'aria-expanded'), 'false');
+        assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('labs-btn')), true, 'focus back on Lab values');
+        await page.keyboard.press('b');
+        await page.waitForSelector('.option.pending[data-display="1"]');
+        await page.click('.labs-btn');
+        await page.waitForSelector('.labs-drawer:not([hidden])');
+        assert.equal(await page.inputValue('.labs-search'), 'sodium', 'search kept after closing');
+        assert.equal(await page.$$eval('.labs-table tbody th', (x) => x.length), 1);
+        await page.click('.labs-drawer .drawer-close');
+        await page.waitForSelector('.labs-drawer', { state: 'hidden' });
+        assert.deepEqual(await page.$$eval('.option.pending', (x) => x.map((b) => b.dataset.display)), ['1'], 'opening the panel leaves the pick alone');
+        await page.evaluate(() => document.activeElement?.blur()); // Enter below must submit, not reopen the panel
+        log('lab values: L opens, search "sodium", Esc closes, letter key picks, search kept, pick untouched');
+      }
       // Pick B on odd questions, the shown correct one is unknown, so just choose by key.
       await page.keyboard.press(i % 2 ? 'b' : '1');
       assert.equal(await page.$('.feedback'), null, 'no reveal before submitting');
@@ -800,12 +833,17 @@ try {
     await mp.keyboard.press('Enter');
     await mp.waitForSelector('.feedback');
     await noHScroll('quiz-tutor-feedback');
+    await mp.click('.labs-btn');
+    await mp.waitForSelector('.labs-drawer:not([hidden])');
+    await noHScroll('labs-sheet');
+    await mp.keyboard.press('Escape');
+    await mp.waitForSelector('.labs-drawer', { state: 'hidden' });
     await mp.goto(site + 'create.html');
     await mp.waitForSelector('#text-larger');
     assert.equal((await size(mp)).attr, '140', 'create page uses the saved size');
     await noHScroll('create');
     await m.close();
-    log('at 375px and 140%: no horizontal scroll and no serious a11y issues (library, start, quiz, create)');
+    log('at 375px and 140%: no horizontal scroll and no serious a11y issues (library, start, quiz, lab values, create)');
 
     for (let i = 0; i < 3; i++) await page.click('#text-smaller');
     assert.equal((await size()).attr, '100');

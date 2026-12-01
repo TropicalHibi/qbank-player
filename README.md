@@ -49,15 +49,22 @@ After a set loads you pick the mode, timer, shuffling, whether to ask for confid
 | `Enter` | Tutor mode: submit the selected answer, then go to the next question. Exam mode: next question. Finish / Submit on the last one |
 | `Shift` + `A`–`H` or `1`–`8` | Strike out an option, or restore it |
 | `F` | Flag or unflag the question |
+| `L` | Open or close the lab values panel |
 | `Q` / `W` / `R` | Confidence: Low / Medium / High. Press the same key again to clear it. Inside the confidence control, `←` / `→` move between values |
 | `←` / `→` | Previous / next. In tutor mode you can only go back to answered questions |
-| `Esc` | Close a dialog or the image viewer |
+| `Esc` | Close a dialog, the image viewer or the lab values panel |
 
 ### Confidence
 
 Below the options you can rate how sure you are: **Confidence: Low · Medium · High**. Rating is optional and never changes your score; click the active value again to clear it. In tutor mode, rate before you submit; the rating is then locked and shown read-only. In exam mode you can change it until you submit the exam. Turn off **Ask for confidence** on the start screen to hide the control.
 
 If you rated at least one answer, the results add a **Confidence** table (correct, incorrect and accuracy for Low, Medium, High and Unrated) and two callouts: **Wrong but confident** (high confidence but wrong, likely misconceptions) and **Right but unsure** (low confidence but right). Each callout links to the matching review filter, every reviewed question shows a confidence badge, and **Redo wrong-but-confident** / **Redo right-but-unsure** start a session with just those questions.
+
+### Lab values
+
+**Lab values** in the quiz top bar (or `L`) opens a panel of normal reference ranges, in both tutor and exam mode, without touching your answer or the timer. Rows are grouped (serum electrolytes, chemistry, liver, lipids, endocrine and immunoglobulins; hematology; blood gases; CSF; urine; BMI) and show conventional units with SI units in the second column. Type in the search box to filter: every word you type must start a word of the test name, a common abbreviation or the group, so `na` finds sodium, `bili` both bilirubins, `bun` urea nitrogen and `urine ca` urine calcium. While the search box has focus, typing doesn't trigger the quiz shortcuts. `Esc`, `L` or the ✕ closes it; your search and scroll position are kept until you reload the page.
+
+On a wide screen the panel sits on the right and the question moves over so it stays visible; on a phone it opens as a sheet over the bottom of the page. The values come from the [NBME Laboratory Reference Values](https://www.nbme.org/wp-content/uploads/2026/04/NBME_Laboratory_Reference_Values.pdf) sheet and are bundled, so the panel works offline.
 
 ### Text size
 
@@ -179,6 +186,9 @@ js/dedupe.js              "Remove duplicates…" dialog for duplicate warnings o
 js/setops.js              merge, split and near-duplicate detection (no DOM)
 js/start.js, quiz.js, results.js   views
 js/render.js, dom.js      shared rendering and DOM helpers (modal, lightbox, clipboard)
+js/drawer.js              side drawer for quiz tools (one open at a time, Esc closes)
+js/labpanel.js            quiz "Lab values" drawer (search box and tables)
+js/labs.js                lab reference ranges and their search (no DOM)
 js/loader.js              file/URL/paste parsing, fence stripping, repairs, parse errors
 js/validate.js            hand-rolled schema validator (no DOM; runs in Node)
 js/session.js             session building, shuffling with answer remap, scoring, export (no DOM)
@@ -189,6 +199,7 @@ js/util.js                seeded shuffle, slug, hash, markdown-lite renderer, UR
 schema.json               JSON Schema (must equal the copy in js/prompt.js; a test enforces it)
 tests/validate.test.mjs   unit tests + validation of every bundled set (no deps)
 tests/textsize.test.mjs   text size control unit tests (no deps)
+tests/labs.test.mjs       lab values data and search unit tests (no deps)
 tests/smoke.mjs           Playwright end-to-end smoke test + axe-core accessibility scans (local only)
 ```
 
