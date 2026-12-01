@@ -13,5 +13,10 @@
     "file": "reproductive.json",
     "title": "Reproductive: High-Yield 100",
     "count": 100
+  },
+  {
+    "file": "gi.json",
+    "title": "GI: 100 High-Yield Questions",
+    "count": 100
   }
 ]
