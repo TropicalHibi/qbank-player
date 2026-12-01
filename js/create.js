@@ -1,16 +1,22 @@
-// create.html: tab registry + the prompt generator.
+// create.html: tab registry, the prompt generator, and the Manual builder tab (builderpanel.js).
 //
-// Adding a creation method (e.g. the planned form-based Manual builder) means adding an
-// entry to TABS with a `mount(panel)` function. A builder should produce a plain set object
-// ({title, version: 1, questions: [...]}) and check it with validateSet() from ./validate.js
-// before offering a download or copy. The schema and player stay untouched.
+// Adding a creation method means adding an entry to TABS with a `mount(panel)` function. It
+// should produce a plain set object ({title, version: 1, questions: [...]}) and check it with
+// validateSet() from ./validate.js before offering a download. The schema and player stay untouched.
+//
+// The selected tab is kept in the address as #<tab id>. `?edit=<set key>` (the Start screen's
+// "Edit in builder") opens that recent set's saved copy in the Manual builder.
 
 import { $, el, copyWithFeedback, downloadText } from './dom.js';
 import { SCHEMA, EXAMPLE_QUESTION, fillPrompt } from './prompt.js';
+import { mountBuilder } from './builderpanel.js';
+
+const params = new URLSearchParams(location.search);
+const editKey = params.get('edit');
 
 const TABS = [
   { id: 'prompt', label: 'Prompt generator', mount: mountPromptGenerator },
-  { id: 'manual', label: 'Manual builder (coming soon)', disabled: true },
+  { id: 'manual', label: 'Manual builder', mount: (panel) => mountBuilder(panel, { editKey }) },
 ];
 
 function mountTabs() {
@@ -55,6 +61,9 @@ function mountTabs() {
   });
 
   function select(id) {
+    if (location.hash !== `#${id}` && (location.hash || id !== enabled[0].id)) {
+      history.replaceState(null, '', `${location.pathname}#${id}`);
+    }
     TABS.forEach((t, i) => {
       const on = t.id === id;
       buttons[i].setAttribute('aria-selected', String(on));
@@ -68,7 +77,10 @@ function mountTabs() {
       }
     }
   }
-  select(enabled[0].id);
+  const fromHash = enabled.find((t) => `#${t.id}` === location.hash);
+  // The edit key has been read; drop it from the address so a reload doesn't reopen it.
+  if (editKey) history.replaceState(null, '', `${location.pathname}#manual`);
+  select(editKey ? 'manual' : (fromHash || enabled[0]).id);
 }
 
 function mountPromptGenerator(panel) {

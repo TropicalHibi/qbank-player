@@ -7,7 +7,7 @@ import { formatDuration, relativeTime } from './util.js';
 
 const DEFAULT_TIMER = 90;
 
-export function renderStart(root, { set, warnings, duplicates = 0, progress, lastResult, prefs, onStart, onResume, onDiscard, onLibrary, onSplit, onRemoveDuplicates }) {
+export function renderStart(root, { set, warnings, duplicates = 0, progress, lastResult, prefs, onStart, onResume, onDiscard, onLibrary, onSplit, onRemoveDuplicates, editHref }) {
   const tags = collectTags(set);
   const ids = new Set(set.questions.map((q) => q.id));
   const lastMissed = lastResult && Array.isArray(lastResult.missedIds) ? lastResult.missedIds.filter((id) => ids.has(id)) : null;
@@ -32,7 +32,14 @@ export function renderStart(root, { set, warnings, duplicates = 0, progress, las
     el('h1', { id: 'start-title', attrs: { tabindex: '-1' }, text: set.title }),
     set.description ? el('p', { class: 'desc', text: set.description }) : null,
     el('p', { class: 'muted', text: `${set.questions.length} question${set.questions.length === 1 ? '' : 's'}${tags.length ? ` · ${tags.length} tag${tags.length === 1 ? '' : 's'}` : ''}` }),
-    onSplit ? el('div', { class: 'btn-row start-tools' }, el('button', { class: 'btn btn-sm', id: 'split-btn', type: 'button', text: 'Split set…', on: { click: onSplit } })) : null
+    onSplit || editHref
+      ? el(
+          'div',
+          { class: 'btn-row start-tools' },
+          onSplit ? el('button', { class: 'btn btn-sm', id: 'split-btn', type: 'button', text: 'Split set…', on: { click: onSplit } }) : null,
+          editHref ? el('a', { class: 'btn btn-sm', id: 'edit-set-btn', href: editHref, text: 'Edit in builder' }) : null
+        )
+      : null
   );
 
   const dupText = duplicates ? `, including ${duplicates} possible duplicate pair${duplicates === 1 ? '' : 's'}` : '';
