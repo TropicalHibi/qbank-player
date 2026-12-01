@@ -470,6 +470,7 @@ function showStart() {
     onLibrary: backToLibrary,
     duplicates: state.duplicates,
     onSplit: () => openSplitDialog({ set: state.set, onPlay: playDerivedSet }),
+    editHref: store.getRecents().some((r) => r.key === state.key && r.hasCopy) ? `create.html?edit=${encodeURIComponent(state.key)}#manual` : null,
     onRemoveDuplicates: () => openDedupeDialog({ set: state.set, onPlay: playDerivedSet }),
   });
   focusHeading(views.start);
@@ -542,6 +543,18 @@ function backToLibrary() {
 
 async function route() {
   const params = new URLSearchParams(location.search);
+  const open = params.get('open');
+  if (open) {
+    // From the Manual builder's Play now: a recent set (with a saved copy) by its key.
+    history.replaceState(null, '', location.pathname);
+    const recent = store.getRecents().find((r) => r.key === open);
+    if (recent) await openRecent(recent, false);
+    else {
+      showLibrary();
+      showLoadErrors({ errors: ['That set is not saved in this browser any more. Load its file instead.'] }, '');
+    }
+    return;
+  }
   const url = params.get('set');
   if (url) {
     if (state.set && state.url === url) {

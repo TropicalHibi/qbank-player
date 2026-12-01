@@ -843,7 +843,6 @@ try {
   await page.waitForSelector('#copy-prompt:has-text("Copied")');
   const prompt = await page.evaluate(() => navigator.clipboard.readText());
   assert.ok(prompt.includes('Schema:\n{') && prompt.includes('"discriminator"'));
-  assert.equal(await page.isDisabled('#tab-manual'), true);
   const [sdl] = await Promise.all([page.waitForEvent('download'), page.click('#download-schema')]);
   assert.equal(sdl.suggestedFilename(), 'schema.json');
   await page.click('#copy-example');
@@ -851,6 +850,120 @@ try {
   log('create page: prompt fills, copies, schema downloads, example copies');
   await shot('create');
   await a11y('create');
+
+  /* ---------- manual builder (#53) ---------- */
+  {
+    const example = JSON.parse(fs.readFileSync(path.join(root, 'sets', 'example.json'), 'utf8'));
+    const opt = (j) => page.locator('#builder-editor .builder-option').nth(j);
+    const download = async () => {
+      const [d] = await Promise.all([page.waitForEvent('download'), page.click('#builder-download')]);
+      return { name: d.suggestedFilename(), set: JSON.parse(fs.readFileSync(await d.path(), 'utf8')) };
+    };
+
+    await page.click('#tab-manual');
+    await page.waitForSelector('#builder-editor h2:has-text("Question 1 of 1")');
+    assert.match(page.url(), /create\.html#manual$/);
+    await page.waitForSelector('#builder-errors');
+    await a11y('builder');
+    await page.fill('.builder-set input[type=text]', 'Smoke built set');
+    await page.fill('#builder-stem', 'Which ion is **mostly** intracellular?');
+    await page.waitForSelector('#builder-stem-preview strong:has-text("mostly")');
+    await page.click('button[aria-label="Remove option E"]');
+    await page.click('button[aria-label="Remove option D"]');
+    assert.equal(await page.locator('#builder-editor .builder-option').count(), 3);
+    const ions = [
+      ['Potassium', 'The main intracellular cation.'],
+      ['Sodium', 'Mainly extracellular.'],
+      ['Chloride', 'Mainly extracellular.'],
+    ];
+    for (const [j, [t, x]] of ions.entries()) {
+      await opt(j).locator('input[type=text]').fill(t);
+      await opt(j).locator('textarea').fill(x);
+    }
+    await page.waitForFunction(() => document.querySelectorAll('#builder-errors li').length === 1);
+    assert.equal(await page.textContent('#builder-errors li'), 'q1: choose the correct answer.');
+    await opt(0).locator('input[type=radio]').check();
+    await page.waitForSelector('#builder-ok');
+    await page.click('button[aria-label="Move option A down"]');
+    assert.equal(await opt(1).locator('input[type=text]').inputValue(), 'Potassium');
+    assert.equal(await opt(1).getAttribute('class'), 'builder-option is-correct', 'the correct answer moves with its option');
+    await page.fill('#builder-tags', 'Renal, Physiology');
+    log('manual builder: a question typed in by hand clears its errors once the correct answer is marked');
+
+    await page.click('#builder-add');
+    await page.waitForSelector('#builder-editor h2:has-text("Question 2 of 2")');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'builder-stem');
+    assert.equal(await page.inputValue('#builder-id'), 'q2');
+    await page.waitForSelector('#builder-qlist .has-problems');
+    await page.click('#builder-download');
+    await page.waitForSelector('#toast:has-text("Fix the")');
+    await page.click('#builder-delete');
+    await page.waitForFunction(() => document.querySelectorAll('#builder-qlist li').length === 1);
+    assert.equal(await page.$('dialog[open]'), null, 'a blank question is deleted without asking');
+    await page.click('#builder-editor button:has-text("Duplicate")');
+    await page.waitForSelector('#builder-editor h2:has-text("Question 2 of 2")');
+    await page.fill('#builder-stem', 'Which ion is mostly extracellular?');
+    await opt(0).locator('input[type=radio]').check();
+    await page.waitForSelector('#builder-ok:has-text("2 questions")');
+    const built = await download();
+    assert.equal(built.name, 'smoke-built-set.json');
+    assert.deepEqual(
+      built.set.questions.map((q) => [q.id, q.answer, q.options[q.answer].text]),
+      [
+        ['q1', 1, 'Potassium'],
+        ['q2', 0, 'Sodium'],
+      ]
+    );
+    assert.deepEqual(built.set.questions[0].tags, ['renal', 'physiology']);
+    assert.equal(built.set.questions[0].stem, 'Which ion is **mostly** intracellular?');
+    log('manual builder: blocks download while there are errors; a duplicated, edited second question downloads as a valid 2-question set');
+
+    await page.reload();
+    await page.waitForSelector('#builder-editor');
+    assert.equal(await page.inputValue('.builder-set input[type=text]'), 'Smoke built set', 'the draft survives a reload');
+    assert.equal(await page.locator('#builder-qlist li').count(), 2);
+    await page.setViewportSize({ width: 375, height: 800 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'builder fits a 375px screen');
+    await page.setViewportSize({ width: 1100, height: 900 });
+    await page.click('#builder-play');
+    await page.waitForSelector('#start-title:has-text("Smoke built set")');
+    assert.doesNotMatch(page.url(), /open=/);
+    await page.click('button[type=submit]:has-text("Start")');
+    await page.waitForSelector('.question-card');
+    assert.match(await page.textContent('.question-card h2'), /Question 1 of 2/);
+    await page.click('button:has-text("Save & exit")');
+    await page.waitForSelector('#edit-set-btn');
+    await page.click('#edit-set-btn');
+    await page.waitForSelector('#builder-editor');
+    assert.match(page.url(), /create\.html#manual$/, 'the edit key is dropped from the address');
+    assert.equal(await page.$('dialog[open]'), null, 'the same set as the draft opens without asking');
+    assert.equal(await page.inputValue('.builder-set input[type=text]'), 'Smoke built set');
+    log('manual builder: draft survives a reload; Play now opens it in the player; Edit in builder brings it back');
+
+    await page.click('#builder-open');
+    await page.waitForSelector('dialog.builder-open-dialog[open] .notice-warn');
+    await a11y('builder-open');
+    await page.click(`dialog.builder-open-dialog .builder-open-item:has-text(${JSON.stringify(example.title)})`);
+    await page.waitForSelector('dialog.builder-open-dialog', { state: 'detached' });
+    await page.waitForFunction(() => document.querySelectorAll('#builder-qlist li').length === 5);
+    await page.waitForSelector('#builder-ok');
+    await page.click('#builder-qlist li >> nth=1 >> button');
+    await page.waitForSelector('#builder-editor h2:has-text("Question 2 of 5")');
+    await page.fill('#builder-stem', 'An edited stem.');
+    await page.waitForTimeout(400);
+    const edited = await download();
+    const expected = structuredClone(example);
+    expected.questions[1].stem = 'An edited stem.';
+    assert.deepEqual(edited.set, expected, 'only the edited stem changed');
+    await page.click('#builder-delete');
+    await page.waitForSelector('dialog[open] h2:has-text("Delete question 2?")');
+    await page.click('dialog[open] button:has-text("Cancel")');
+    await page.click('#builder-new');
+    await page.click('dialog[open] button:has-text("Start new set")');
+    await page.waitForFunction(() => document.querySelectorAll('#builder-qlist li').length === 1);
+    assert.equal(await page.inputValue('.builder-set input[type=text]'), '');
+    log('manual builder: Open set… loads the example, an edit downloads with nothing else changed; Delete asks; New set clears');
+  }
 
   /* ---------- explanation renderer edge cases (sets that skipped validation) ---------- */
   {
@@ -1277,13 +1390,18 @@ try {
     assert.equal(await bp.getAttribute('html', 'data-text-size'), '100');
     await bp.click('#text-larger');
     assert.equal(await bp.getAttribute('html', 'data-text-size'), '112', 'text size works for the page with storage blocked');
+    await bp.goto(site + 'create.html#manual');
+    await bp.fill('.builder-set input[type=text]', 'No storage');
+    await bp.waitForSelector('#builder-save:has-text("Couldn\'t save the draft")');
+    await bp.goto(site);
+    await bp.waitForSelector('#bundled-list a.set-title');
     await b.close();
     await bp.click('#merge-btn');
     await bp.waitForSelector('dialog.merge-dialog[open] .merge-note:has-text("Browser storage is blocked")');
     assert.equal(await bp.locator('dialog.merge-dialog .merge-source').count(), 1, 'only the bundled set is offered');
     await bp.click('dialog.merge-dialog button:has-text("Cancel")');
     await bp.waitForSelector('dialog.merge-dialog', { state: 'detached' });
-    log('with storage blocked, Back up and Restore… are disabled with an explanation; text size and Merge sets… still work');
+    log('with storage blocked, Back up and Restore… are disabled with an explanation; text size, the builder and Merge sets… still work');
   }
 
   for (const [rule, where] of a11yWarnings) console.warn(`  a11y warning: ${rule} in ${[...where].join(', ')}`);

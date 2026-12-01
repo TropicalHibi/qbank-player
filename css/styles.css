@@ -1634,6 +1634,223 @@ kbd {
   margin-top: 2rem;
 }
 
+/* ---------- manual builder (#53) ---------- */
+.builder-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+.builder-save {
+  flex-basis: 100%;
+  margin: 0;
+}
+.builder-warn {
+  color: var(--warn);
+}
+.builder-set {
+  margin-bottom: 1.25rem;
+}
+.builder-set h2,
+.builder-nav h2,
+.builder-editor h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.75rem;
+}
+.builder-set input[type='text'],
+.builder-editor input[type='text'] {
+  width: 100%;
+}
+.builder-grid {
+  display: grid;
+  grid-template-columns: minmax(14rem, 18rem) 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+.builder-nav {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}
+.builder-qlist {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.builder-qbtn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.builder-qbtn:hover {
+  background: var(--surface-2);
+}
+.builder-qbtn.is-current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.builder-qbtn.has-problems {
+  border-left: 4px solid var(--warn-border);
+}
+.builder-qlabel {
+  flex: 1 1 10rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.builder-q-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.builder-q-head h2 {
+  margin: 0;
+}
+.builder-preview-wrap {
+  margin: -0.4rem 0 1rem;
+}
+.builder-preview-wrap h3 {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+.builder-preview {
+  padding: 0.6rem 0.8rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.builder-image-choose {
+  margin-top: 0.5rem;
+}
+.builder-image-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 16rem;
+  margin-top: 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.builder-options {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+.builder-option {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.8rem 0.1rem;
+}
+.builder-option.is-correct {
+  border-color: var(--correct-border);
+  background: var(--correct-bg);
+}
+.builder-option-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.4rem;
+}
+.builder-option-head .btn-row {
+  margin-left: auto;
+  gap: 0.15rem;
+}
+.builder-letter {
+  font-weight: 700;
+  font-size: 1.05rem;
+  min-width: 1.5em;
+}
+.builder-option .field {
+  margin-bottom: 0.6rem;
+}
+.builder-option .field > label {
+  font-weight: 550;
+  font-size: 0.9rem;
+}
+.builder-checks {
+  margin-top: 1.5rem;
+}
+.builder-checks h2 {
+  font-size: 1.05rem;
+}
+.builder-checks .notice p {
+  margin: 0;
+}
+.link-btn {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0.15rem 0;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.notice-error .link-btn,
+.notice-warn .link-btn {
+  color: var(--text);
+}
+.builder-open-h {
+  font-size: 0.95rem;
+  color: var(--text);
+  margin: 1rem 0 0.4rem;
+}
+.builder-open-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.builder-open-item {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.35rem 0.6rem;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.builder-open-item:hover {
+  background: var(--surface-2);
+}
+.builder-open-title {
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .builder-grid {
+    grid-template-columns: 1fr;
+  }
+  .builder-nav {
+    position: static;
+    max-height: none;
+  }
+}
+
 /* ---------- your data: back up / restore (#28) ---------- */
 .data-card {
   margin: 0 0 2rem;

@@ -107,6 +107,16 @@ Tips:
 - After a session, click **Copy summary for Claude** and paste it into the same chat to get a follow-up set aimed at your weak tags and the questions you missed.
 - Common LLM quirks are handled automatically: code fences, prose around the JSON, a byte-order mark, and trailing commas or "smart quotes". Repairs are reported as warnings.
 
+## Building sets by hand
+
+**Create your own → Manual builder** is a form for writing questions yourself, or for fixing and extending a set you already have.
+
+- Fill in the set's title, then each question: id (filled in as `q1`, `q2`, …), stem (with a live preview of the formatting), an optional image (a link, or **Choose picture…** to embed one in the file), 2–8 options with an explanation each, the correct answer, and optional key distinction, overall explanation, explanation images, tags and source.
+- The question list on the left adds, duplicates, deletes and reorders questions. Each option has ↑ / ↓ / ✕; moving or removing options keeps the correct answer on the same option.
+- **Checks** under the form lists every problem as you type (`q2: choose the correct answer.`); choosing one jumps to that question. **Download JSON** and **Play now** wait until there are none. **Copy JSON** always works, for example to ask Claude to fill in the gaps.
+- **Open set…** loads a bundled set, a recent set or a file, or pasted JSON, even one with mistakes, so you can fix it. **Edit in builder** on the start screen opens the loaded set here.
+- The draft is saved in your browser as you type (and goes into backups). **New set** clears it. If storage is blocked, the page says so; download to keep your work.
+
 ## Schema reference (v1)
 
 The formal definition is in [`schema.json`](schema.json) (JSON Schema draft 2020-12).
@@ -215,13 +225,16 @@ js/validate.js            hand-rolled schema validator (no DOM; runs in Node)
 js/session.js             session building, shuffling with answer remap, scoring, export (no DOM)
 js/storage.js             localStorage + IndexedDB, all failures handled
 js/prompt.js              the ONE prompt template + inline schema copy
-js/create.js              create page (tab registry; manual builder slot)
+js/create.js              create page (tab registry, prompt generator)
+js/builderpanel.js        create page "Manual builder" tab (form, checks, open/download/play)
+js/builder.js             manual builder draft model: import, export, reorder, checks (no DOM)
 js/util.js                seeded shuffle, slug, hash, markdown-lite renderer, URL allowlist
 schema.json               JSON Schema (must equal the copy in js/prompt.js; a test enforces it)
 tests/validate.test.mjs   unit tests + validation of every bundled set (no deps)
 tests/textsize.test.mjs   text size control unit tests (no deps)
 tests/labs.test.mjs       lab values data and search unit tests (no deps)
 tests/calc.test.mjs       calculator logic unit tests (no deps)
+tests/builder.test.mjs    manual builder model unit tests (no deps)
 tests/smoke.mjs           Playwright end-to-end smoke test + axe-core accessibility scans (local only)
 ```
 
