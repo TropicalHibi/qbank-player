@@ -688,6 +688,60 @@ try {
   await page.reload();
   assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
   log('theme toggle persists');
+
+  /* ---------- text size (#34) ---------- */
+  {
+    const size = (p = page) =>
+      p.evaluate(() => ({ attr: document.documentElement.getAttribute('data-text-size'), px: parseFloat(getComputedStyle(document.documentElement).fontSize) }));
+    const before = await size();
+    assert.equal(before.attr, '100');
+    assert.equal(await page.getAttribute('#text-size', 'aria-label'), 'Text size 100%');
+    for (let i = 0; i < 4; i++) await page.click('#text-larger'); // one more than needed: stays at 140
+    assert.equal(await page.getAttribute('#text-size', 'aria-label'), 'Text size 140%');
+    assert.equal(await page.getAttribute('#text-larger', 'aria-disabled'), 'true');
+    await page.waitForSelector('#text-size-status:has-text("Text size 140%")');
+    await page.reload();
+    const after = await size();
+    assert.equal(after.attr, '140', 'size kept after reload');
+    assert.ok(Math.abs(after.px - before.px * 1.4) < 0.5, `root font-size scaled: ${before.px}px -> ${after.px}px`);
+    await a11y('text-size-140');
+    log('text size steps up to 140% and is kept after a reload');
+
+    // Phone width at 140%: no horizontal scroll, and the axe scan still passes.
+    const m = await browser.newContext({ viewport: { width: 375, height: 800 } });
+    await m.addInitScript(() => {
+      if (!localStorage.getItem('qbp:prefs')) localStorage.setItem('qbp:prefs', JSON.stringify({ textSize: 140 }));
+    });
+    const mp = await m.newPage();
+    mp.on('pageerror', (e) => problems.push(`pageerror (375px, 140%): ${e.message}`));
+    const noHScroll = async (what) => {
+      assert.equal(await mp.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `no horizontal scroll at 375px, 140%: ${what}`);
+      await a11y(`${what}-375px-140`, mp);
+    };
+    await mp.goto(site);
+    await mp.waitForSelector('#bundled-list a.set-title');
+    assert.equal((await size(mp)).attr, '140');
+    await noHScroll('library');
+    await mp.goto(site + '?set=sets/example.json');
+    await mp.waitForSelector('#start-title');
+    await noHScroll('start');
+    await mp.click('button[type=submit]:has-text("Start")');
+    await mp.waitForSelector('.question-card');
+    await mp.keyboard.press('a');
+    await mp.keyboard.press('Enter');
+    await mp.waitForSelector('.feedback');
+    await noHScroll('quiz-tutor-feedback');
+    await mp.goto(site + 'create.html');
+    await mp.waitForSelector('#text-larger');
+    assert.equal((await size(mp)).attr, '140', 'create page uses the saved size');
+    await noHScroll('create');
+    await m.close();
+    log('at 375px and 140%: no horizontal scroll and no serious a11y issues (library, start, quiz, create)');
+
+    for (let i = 0; i < 3; i++) await page.click('#text-smaller');
+    assert.equal((await size()).attr, '100');
+    assert.equal(await page.getAttribute('#text-larger', 'aria-disabled'), 'false');
+  }
   if (SHOTS) {
     const m = await browser.newContext({ ...devices['iPhone 13'], colorScheme: 'dark' });
     const mp = await m.newPage();
@@ -834,8 +888,11 @@ try {
     assert.equal(await bp.isDisabled('#backup-btn'), true);
     assert.equal(await bp.isDisabled('#restore-btn'), true);
     assert.equal(await bp.isVisible('#data-blocked'), true);
+    assert.equal(await bp.getAttribute('html', 'data-text-size'), '100');
+    await bp.click('#text-larger');
+    assert.equal(await bp.getAttribute('html', 'data-text-size'), '112', 'text size works for the page with storage blocked');
     await b.close();
-    log('with storage blocked, Back up and Restore… are disabled with an explanation');
+    log('with storage blocked, Back up and Restore… are disabled with an explanation; text size still works');
   }
 
   for (const [rule, where] of a11yWarnings) console.warn(`  a11y warning: ${rule} in ${[...where].join(', ')}`);

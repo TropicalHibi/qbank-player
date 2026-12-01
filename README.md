@@ -51,6 +51,10 @@ After a set loads you pick the mode, timer, shuffling, whether to ask for confid
 
 Below the options you can rate how sure you are: **Confidence: Low · Medium · High**. Rating is optional and never changes your score; click the active value again to clear it. In tutor mode, rate before you submit; the rating is then locked and shown read-only. In exam mode you can change it until you submit the exam. Turn off **Ask for confidence** on the start screen to hide the control.
 
+### Text size
+
+Use **A−** / **A+** in the header, next to the theme toggle, to make all text smaller or larger: 90%, 100% (default), 112%, 125% or 140%. It applies to every page, including the results and **Create your own**, and on top of your browser's own font-size setting. Your choice is saved in your browser and applied before the page draws, so it doesn't jump. If your browser blocks storage, it resets to 100% on each load. Browser zoom (`Ctrl`/`Cmd` + `+` / `−`) still works as usual.
+
 ### Highlighting
 
 In either mode, select text in the question stem with the mouse or by touch, then tap the **Highlight** button that appears below the selection. Click a highlight to remove it, or use **Clear highlights** above the question. Highlights are saved with your progress and also show in the results review. Selecting text inside an answer option doesn't choose that option.
@@ -172,6 +176,7 @@ js/create.js              create page (tab registry; manual builder slot)
 js/util.js                seeded shuffle, slug, hash, markdown-lite renderer, URL allowlist
 schema.json               JSON Schema (must equal the copy in js/prompt.js; a test enforces it)
 tests/validate.test.mjs   unit tests + validation of every bundled set (no deps)
+tests/textsize.test.mjs   text size control unit tests (no deps)
 tests/smoke.mjs           Playwright end-to-end smoke test + axe-core accessibility scans (local only)
 ```
 

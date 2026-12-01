@@ -142,8 +142,9 @@ function asBackup(text) {
   return p.errors.length === 0 && looksLikeBackup(p.data) ? p.data : null;
 }
 
-/** After a restore, apply the restored theme pref (theme-init.js only reads it at page load). */
+/** After a restore, apply the restored theme and text size (theme-init.js only reads them at page load). */
 function applySavedTheme() {
+  window.qbpTextSize?.refresh();
   const t = store.getJSON('theme');
   const root = document.documentElement;
   if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);

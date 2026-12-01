@@ -68,7 +68,11 @@ export const saveLastResult = (setKey, r) => setJSON(`last:${setKey}`, r);
 /* ---------- prefs ---------- */
 
 export const loadPrefs = () => getJSON('prefs', {}) || {};
-export const savePrefs = (p) => setJSON('prefs', p);
+/** Merges into the saved prefs, so keys owned elsewhere (`textSize`, set by theme-init.js) survive. */
+export function savePrefs(p) {
+  const cur = loadPrefs();
+  return setJSON('prefs', { ...(typeof cur === 'object' && !Array.isArray(cur) ? cur : {}), ...p });
+}
 
 /* ---------- IndexedDB set copies ---------- */
 

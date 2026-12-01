@@ -12,6 +12,7 @@ A static, vanilla-JS web app that plays board-style (USMLE Step 1 / COMLEX Level
 - **Relative paths only** (`./`, `css/…`, `js/…`, `sets/…`), never a leading `/`, because the site is served under `/qbank-player/`.
 - Serve the site over HTTP (`python3 -m http.server 8000`). ES modules don't load from `file://`.
 - No external requests, analytics or trackers. The site must work offline once loaded.
+- Size text in `rem`/`em`, never `px`, and never give the root a fixed px size, so the text size control and the browser's own font setting scale everything.
 
 ## Schema
 
@@ -39,7 +40,7 @@ npm test
 node tests/smoke.mjs
 ```
 
-- `validate.test.mjs`, `setops.test.mjs` and `backup.test.mjs` have no dependencies and run in CI (`npm test` runs all of them; a new unit-test file must also be added to both workflows and the `test` script). `smoke.mjs` is local only: it needs Playwright and Chromium plus `npm install` once (for the `axe-core` devDependency), and it serves the site under `/qbank-player/`.
+- `validate.test.mjs`, `setops.test.mjs`, `backup.test.mjs` and `textsize.test.mjs` have no dependencies and run in CI (`npm test` runs all of them; a new unit-test file must also be added to both workflows and the `test` script). `smoke.mjs` is local only: it needs Playwright and Chromium plus `npm install` once (for the `axe-core` devDependency), and it serves the site under `/qbank-player/`.
 - `smoke.mjs` runs an axe-core accessibility scan (`a11y(view)`) on every main view, the modal and the lightbox, in light and dark themes. `serious` and `critical` violations fail the run; `moderate` ones are printed as warnings. Call `a11y()` on any new view or dialog you add. Don't add to `A11Y_ALLOW` to get a PR green; fix the issue, or allowlist it only with a linked issue.
 - Add tests for new behavior: unit tests for the DOM-free modules, smoke-test steps for UI flows.
 - Adding a set means putting the file in `sets/` and adding a matching entry (same `title` and `count`) to `sets/index.json`. The tests check both.
@@ -63,11 +64,11 @@ DOM-free (also run under Node and are unit-tested): `util.js`, `validate.js`, `l
 - `js/setops.js`: set operations: `mergeSets()` (renames colliding ids with a source-slug prefix, optional dedupe), `splitSet()` by tag or count, and `findDuplicates()` (stem-token Jaccard plus matching correct answer). Never mutates its inputs.
 - `js/start.js`: start screen with mode, timer, shuffle options, tag chips, the "Missed last session" filter and the question count.
 - `js/storage.js`: localStorage (progress, last results, recents, prefs) and IndexedDB (full set copies), with failures caught; `exportAll()` / `importAll()` for backups.
-- `js/theme-init.js`: classic (non-module) script in `<head>` that applies the saved theme before first paint and wires the toggle.
+- `js/theme-init.js`: classic (non-module) script in `<head>` that applies the saved theme and text size before first paint and wires the theme toggle and the A− / A+ text size control. Text size is `textSize` in `qbp:prefs` (90/100/112/125/140), applied as a percentage root `font-size`; `window.qbpTextSize.refresh()` re-applies it after a restore.
 - `js/util.js`: seeded shuffle, hash, slug, `escapeHtml`, `renderMarkdownLite()`, `isSafeImageUrl()`, time formatting.
 - `js/validate.js`: hand-rolled v1 schema validator (`validateSet()`).
 
 Other files:
 - `schema.json`: JSON Schema draft 2020-12 for sets.
 - `sets/index.json`: manifest of bundled sets (`[{file, title, count}]`).
-- `tests/`: `validate.test.mjs` (unit tests plus validation of every set), `setops.test.mjs` (set operations unit tests), `backup.test.mjs` (backup format and merge unit tests) and `smoke.mjs` (Playwright end-to-end run with axe-core accessibility scans).
+- `tests/`: `validate.test.mjs` (unit tests plus validation of every set), `setops.test.mjs` (set operations unit tests), `backup.test.mjs` (backup format and merge unit tests), `textsize.test.mjs` (runs `theme-init.js` in a sandbox to test the text size control) and `smoke.mjs` (Playwright end-to-end run with axe-core accessibility scans).
