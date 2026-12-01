@@ -1,4 +1,4 @@
-// Side drawer for quiz tools (#13): the lab values panel now, the calculator later.
+// Side drawer for quiz tools (#13): the lab values panel and the calculator.
 // Non-modal: the question stays usable while it is open. On wide screens it sits to the
 // right and the page makes room for it (body.has-drawer), so it doesn't cover the stem;
 // on narrow screens it is a full-width sheet over the bottom of the page.

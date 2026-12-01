@@ -20,3 +20,4 @@ jobs:
       - run: node tests/backup.test.mjs
       - run: node tests/textsize.test.mjs
       - run: node tests/labs.test.mjs
+      - run: node tests/calc.test.mjs

@@ -40,7 +40,7 @@ npm test
 node tests/smoke.mjs
 ```
 
-- `validate.test.mjs`, `setops.test.mjs`, `backup.test.mjs`, `textsize.test.mjs` and `labs.test.mjs` have no dependencies and run in CI (`npm test` runs all of them; a new unit-test file must also be added to both workflows and the `test` script). `smoke.mjs` is local only: it needs Playwright and Chromium plus `npm install` once (for the `axe-core` devDependency), and it serves the site under `/qbank-player/`.
+- `validate.test.mjs`, `setops.test.mjs`, `backup.test.mjs`, `textsize.test.mjs`, `labs.test.mjs` and `calc.test.mjs` have no dependencies and run in CI (`npm test` runs all of them; a new unit-test file must also be added to both workflows and the `test` script). `smoke.mjs` is local only: it needs Playwright and Chromium plus `npm install` once (for the `axe-core` devDependency), and it serves the site under `/qbank-player/`.
 - `smoke.mjs` runs an axe-core accessibility scan (`a11y(view)`) on every main view, the modal and the lightbox, in light and dark themes. `serious` and `critical` violations fail the run; `moderate` ones are printed as warnings. Call `a11y()` on any new view or dialog you add. Don't add to `A11Y_ALLOW` to get a PR green; fix the issue, or allowlist it only with a linked issue.
 - Add tests for new behavior: unit tests for the DOM-free modules, smoke-test steps for UI flows.
 - Adding a set means putting the file in `sets/` and adding a matching entry (same `title` and `count`) to `sets/index.json`. The tests check both.
@@ -49,10 +49,12 @@ node tests/smoke.mjs
 
 ## Module map
 
-DOM-free (also run under Node and are unit-tested): `util.js`, `validate.js`, `loader.js`, `session.js`, `prompt.js`, `setops.js`, `backup.js`, `labs.js`.
+DOM-free (also run under Node and are unit-tested): `util.js`, `validate.js`, `loader.js`, `session.js`, `prompt.js`, `setops.js`, `backup.js`, `labs.js`, `calc.js`.
 
 - `js/app.js`: index.html entry point; routing (Library → Start → Quiz → Results), app state, and the Library view (file/paste/`?set=` loading, bundled and recent sets). Runs `checkDuplicates()` on every loaded set and adds its warnings to the loader's.
 - `js/backup.js`: backup file format; `validateBackup()`, the pure `mergeBackup()` rules (newer progress/results win, recents merged and capped, backup prefs win), `backupFilename()`.
+- `js/calc.js`: calculator logic (#26), no `eval`/`Function`: `initialState()`, `press(state, key)` (immutable), `display()`, `expression()` (pending sum line), `formatNumber()` (10 significant digits, "Error" for non-finite), `keyFromEvent()`. Immediate execution (2 + 3 × 4 = 20), repeat `=`, `%` of the running total after + or −, results kept to 15 significant digits.
+- `js/calcpanel.js`: `createCalcPanel()`, the quiz's Calculator drawer: display, keypad, and keyboard input while focus is in the keypad; keeps the state and memory for the page's lifetime.
 - `js/create.js`: create.html; tab registry (the manual builder will go here) and the prompt generator form.
 - `js/dedupe.js`: the Start screen's "Remove duplicates…" dialog, opened from the duplicate warning: pairs side by side with a per-pair keep, then Play now / Download JSON of the copy from `removeDuplicates()`.
 - `js/drawer.js`: `createDrawer()`, the non-modal side drawer for quiz tools (#13): right-hand panel on wide screens (`body.has-drawer` makes room so the stem stays visible), full-width bottom sheet on narrow ones; one open at a time; `Esc` closes it and focus returns to its opener.
@@ -62,7 +64,7 @@ DOM-free (also run under Node and are unit-tested): `util.js`, `validate.js`, `l
 - `js/loader.js`: turns text, files and URLs into a validated set; strips fences and prose, repairs trailing commas and smart quotes (reported as warnings), reports parse errors with line and column.
 - `js/merge.js`: the Library's "Merge sets…" dialog: picker (bundled sets, recents with a saved copy, files), title and near-duplicate options, preview with renamed ids and per-pair keep, Play now / Download JSON. Uses `mergeSets()` from `setops.js`.
 - `js/prompt.js`: the single prompt template, `fillPrompt()`, the inline `SCHEMA` copy, and `EXAMPLE_QUESTION`.
-- `js/quiz.js`: quiz view for tutor and exam modes, including the navigator, timers, flags, keyboard shortcuts, progress persistence and the top-bar tools (Lab values, `L`).
+- `js/quiz.js`: quiz view for tutor and exam modes, including the navigator, timers, flags, keyboard shortcuts, progress persistence and the top-bar tools (Lab values, `L`; Calculator).
 - `js/render.js`: question rendering shared by the quiz and the results review (stem, image, options, explanations, discriminator, tags).
 - `js/results.js`: results view with score, per-tag breakdown, review list, redo/retake, JSON export and the Claude summary.
 - `js/session.js`: session model; `setKey()`, tag pool filtering, seeded shuffling with answer remap (responses store original indexes), scoring, export, summaries.
@@ -77,4 +79,4 @@ DOM-free (also run under Node and are unit-tested): `util.js`, `validate.js`, `l
 Other files:
 - `schema.json`: JSON Schema draft 2020-12 for sets.
 - `sets/index.json`: manifest of bundled sets (`[{file, title, count}]`).
-- `tests/`: `validate.test.mjs` (unit tests plus validation of every set), `setops.test.mjs` (set operations unit tests), `backup.test.mjs` (backup format and merge unit tests), `textsize.test.mjs` (runs `theme-init.js` in a sandbox to test the text size control), `labs.test.mjs` (lab data and search) and `smoke.mjs` (Playwright end-to-end run with axe-core accessibility scans).
+- `tests/`: `validate.test.mjs` (unit tests plus validation of every set), `setops.test.mjs` (set operations unit tests), `backup.test.mjs` (backup format and merge unit tests), `textsize.test.mjs` (runs `theme-init.js` in a sandbox to test the text size control), `labs.test.mjs` (lab data and search), `calc.test.mjs` (calculator logic) and `smoke.mjs` (Playwright end-to-end run with axe-core accessibility scans).

@@ -52,7 +52,7 @@ After a set loads you pick the mode, timer, shuffling, whether to ask for confid
 | `L` | Open or close the lab values panel |
 | `Q` / `W` / `R` | Confidence: Low / Medium / High. Press the same key again to clear it. Inside the confidence control, `←` / `→` move between values |
 | `←` / `→` | Previous / next. In tutor mode you can only go back to answered questions |
-| `Esc` | Close a dialog, the image viewer or the lab values panel |
+| `Esc` | Close a dialog, the image viewer, the lab values panel or the calculator |
 
 ### Confidence
 
@@ -65,6 +65,14 @@ If you rated at least one answer, the results add a **Confidence** table (correc
 **Lab values** in the quiz top bar (or `L`) opens a panel of normal reference ranges, in both tutor and exam mode, without touching your answer or the timer. Rows are grouped (serum electrolytes, chemistry, liver, lipids, endocrine and immunoglobulins; hematology; blood gases; CSF; urine; BMI) and show conventional units with SI units in the second column. Type in the search box to filter: every word you type must start a word of the test name, a common abbreviation or the group, so `na` finds sodium, `bili` both bilirubins, `bun` urea nitrogen and `urine ca` urine calcium. While the search box has focus, typing doesn't trigger the quiz shortcuts. `Esc`, `L` or the ✕ closes it; your search and scroll position are kept until you reload the page.
 
 On a wide screen the panel sits on the right and the question moves over so it stays visible; on a phone it opens as a sheet over the bottom of the page. The values come from the [NBME Laboratory Reference Values](https://www.nbme.org/wp-content/uploads/2026/04/NBME_Laboratory_Reference_Values.pdf) sheet and are bundled, so the panel works offline.
+
+### Calculator
+
+**Calculator** in the quiz top bar opens a basic calculator in the same side panel (one tool is open at a time), in both tutor and exam mode, without touching your answer or the timer. It has digits, `.`, `+ − × ÷`, `%`, `±`, `√`, `x²`, **C** (clear), **⌫** (backspace), `=` and memory keys (**MC**, **MR**, **M+**; an **M** shows while something is stored).
+
+It works like a handheld calculator: each operator applies to the running total as you go, so `2 + 3 × 4 =` gives 20, and the line above the result shows the pending sum (`5 ×`). Pressing `=` again repeats the last operation. `%` after `+` or `−` takes that percent of the running total (`200 + 10 % =` gives 220); otherwise it divides by 100. Results show up to 10 significant digits (`0.1 + 0.2` shows `0.3`), and dividing by zero shows **Error** until you type a digit or clear.
+
+While the calculator has focus, the keyboard goes to it and the quiz shortcuts for options and flagging are paused: digits, `.`, `+ - * /` (or `x`), `%`, `Enter` or `=`, `Backspace`, and `Delete` or `C` to clear. `Esc` or the ✕ closes it, and the number and memory are kept until you reload the page.
 
 ### Text size
 
@@ -189,6 +197,8 @@ js/render.js, dom.js      shared rendering and DOM helpers (modal, lightbox, cli
 js/drawer.js              side drawer for quiz tools (one open at a time, Esc closes)
 js/labpanel.js            quiz "Lab values" drawer (search box and tables)
 js/labs.js                lab reference ranges and their search (no DOM)
+js/calcpanel.js           quiz "Calculator" drawer (display and keypad)
+js/calc.js                calculator logic, no eval (no DOM)
 js/loader.js              file/URL/paste parsing, fence stripping, repairs, parse errors
 js/validate.js            hand-rolled schema validator (no DOM; runs in Node)
 js/session.js             session building, shuffling with answer remap, scoring, export (no DOM)
@@ -200,6 +210,7 @@ schema.json               JSON Schema (must equal the copy in js/prompt.js; a te
 tests/validate.test.mjs   unit tests + validation of every bundled set (no deps)
 tests/textsize.test.mjs   text size control unit tests (no deps)
 tests/labs.test.mjs       lab values data and search unit tests (no deps)
+tests/calc.test.mjs       calculator logic unit tests (no deps)
 tests/smoke.mjs           Playwright end-to-end smoke test + axe-core accessibility scans (local only)
 ```
 
