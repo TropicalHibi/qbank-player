@@ -12,12 +12,13 @@
 // `qbp:` is included automatically, except the internal availability probe `qbp:__test`.
 
 import { fileTimestamp } from './util.js';
+import { MAX_RECENTS, capRecents, filedKeys, mergeFolders } from './folders.js';
 
 export const BACKUP_APP = 'qbank-player';
 export const BACKUP_VERSION = 1;
 export const KEY_PREFIX = 'qbp:';
 export const INTERNAL_KEYS = new Set([KEY_PREFIX + '__test']);
-export const MAX_RECENTS = 12;
+export { MAX_RECENTS };
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -94,8 +95,11 @@ const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 const progressTime = (p) => (isObj(p) ? Math.max(num(p.createdAt), num(p.finishedAt)) : 0);
 const lastTime = (r) => (isObj(r) ? num(r.at) : 0);
 
-/** Merge two recents lists by key: newest openedAt wins, newest first, capped at MAX_RECENTS. */
-export function mergeRecents(current, incoming) {
+/**
+ * Merge two recents lists by key: newest openedAt wins, newest first, capped at MAX_RECENTS unfiled
+ * sets (sets whose key is in `filed`, i.e. in a folder, are always kept).
+ */
+export function mergeRecents(current, incoming, filed = new Set()) {
   const byKey = new Map();
   for (const r of [...(Array.isArray(current) ? current : []), ...(Array.isArray(incoming) ? incoming : [])]) {
     if (!isObj(r) || typeof r.key !== 'string') continue;
@@ -106,7 +110,7 @@ export function mergeRecents(current, incoming) {
       byKey.set(r.key, { ...winner, hasCopy: !!(prev.hasCopy || r.hasCopy) });
     }
   }
-  return [...byKey.values()].sort((a, b) => num(b.openedAt) - num(a.openedAt)).slice(0, MAX_RECENTS);
+  return capRecents([...byKey.values()].sort((a, b) => num(b.openedAt) - num(a.openedAt)), filed).kept;
 }
 
 /**
@@ -114,7 +118,8 @@ export function mergeRecents(current, incoming) {
  * adds what is missing. On a conflict:
  *  - `qbp:progress:*`: the newer session (by createdAt/finishedAt) wins; ties keep current.
  *  - `qbp:last:*`:     the newer result (by `at`) wins; ties keep current.
- *  - `qbp:recents`:    merged by key, newest first, capped at MAX_RECENTS.
+ *  - `qbp:folders`:    merged by folder id, set lists combined (mergeFolders() in folders.js).
+ *  - `qbp:recents`:    merged by key, newest first, capped at MAX_RECENTS unfiled sets.
  *  - `qbp:prefs`:      shallow merge, backup values win. `qbp:theme`: backup wins.
  *  - any other key:    current wins.
  *  - sets:             current copy kept; missing ones added.
@@ -124,8 +129,10 @@ export function mergeBackup(current, incoming) {
   const cur = isObj(current?.localStorage) ? current.localStorage : {};
   const inc = isObj(incoming?.localStorage) ? incoming.localStorage : {};
   const ls = { ...cur };
+  const FOLDERS = KEY_PREFIX + 'folders';
+  if (own(inc, FOLDERS)) ls[FOLDERS] = mergeFolders(cur[FOLDERS], inc[FOLDERS]);
   for (const [k, v] of Object.entries(inc)) {
-    if (!isBackupKey(k)) continue;
+    if (!isBackupKey(k) || k === FOLDERS) continue;
     if (!own(cur, k)) {
       ls[k] = v;
       continue;
@@ -133,7 +140,7 @@ export function mergeBackup(current, incoming) {
     const c = cur[k];
     if (k.startsWith(KEY_PREFIX + 'progress:')) ls[k] = progressTime(v) > progressTime(c) ? v : c;
     else if (k.startsWith(KEY_PREFIX + 'last:')) ls[k] = lastTime(v) > lastTime(c) ? v : c;
-    else if (k === KEY_PREFIX + 'recents') ls[k] = mergeRecents(c, v);
+    else if (k === KEY_PREFIX + 'recents') ls[k] = mergeRecents(c, v, filedKeys(ls[FOLDERS]));
     else if (k === KEY_PREFIX + 'prefs') ls[k] = isObj(c) && isObj(v) ? { ...c, ...v } : v;
     else if (k === KEY_PREFIX + 'theme') ls[k] = v;
     // else: unknown key, keep current

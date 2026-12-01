@@ -7,7 +7,7 @@ import { formatDuration, relativeTime } from './util.js';
 
 const DEFAULT_TIMER = 90;
 
-export function renderStart(root, { set, warnings, duplicates = 0, progress, lastResult, prefs, onStart, onResume, onDiscard, onLibrary, onSplit, onRemoveDuplicates, editHref }) {
+export function renderStart(root, { set, warnings, duplicates = 0, progress, lastResult, prefs, onStart, onResume, onDiscard, onLibrary, onSplit, onRemoveDuplicates, editHref, onMoveFolder, folderName = null }) {
   const tags = collectTags(set);
   const ids = new Set(set.questions.map((q) => q.id));
   const lastMissed = lastResult && Array.isArray(lastResult.missedIds) ? lastResult.missedIds.filter((id) => ids.has(id)) : null;
@@ -26,18 +26,28 @@ export function renderStart(root, { set, warnings, duplicates = 0, progress, las
   };
 
   /* ----- head ----- */
+  // Which folder the set is in (#55); updated in place after Move to folder….
+  const folderPlace = el('span', { class: 'muted small folder-place', id: 'folder-place', text: folderName ? `In ${folderName}` : '', hidden: !folderName });
+  async function moveFolder() {
+    const name = await onMoveFolder();
+    if (name === undefined) return;
+    folderPlace.textContent = name ? `In ${name}` : '';
+    folderPlace.hidden = !name;
+  }
   const head = el(
     'header',
     { class: 'start-head' },
     el('h1', { id: 'start-title', attrs: { tabindex: '-1' }, text: set.title }),
     set.description ? el('p', { class: 'desc', text: set.description }) : null,
     el('p', { class: 'muted', text: `${set.questions.length} question${set.questions.length === 1 ? '' : 's'}${tags.length ? ` · ${tags.length} tag${tags.length === 1 ? '' : 's'}` : ''}` }),
-    onSplit || editHref
+    onSplit || editHref || onMoveFolder
       ? el(
           'div',
           { class: 'btn-row start-tools' },
           onSplit ? el('button', { class: 'btn btn-sm', id: 'split-btn', type: 'button', text: 'Split set…', on: { click: onSplit } }) : null,
-          editHref ? el('a', { class: 'btn btn-sm', id: 'edit-set-btn', href: editHref, text: 'Edit in builder' }) : null
+          editHref ? el('a', { class: 'btn btn-sm', id: 'edit-set-btn', href: editHref, text: 'Edit in builder' }) : null,
+          onMoveFolder ? el('button', { class: 'btn btn-sm', id: 'move-folder-btn', type: 'button', text: 'Move to folder…', on: { click: moveFolder } }) : null,
+          onMoveFolder ? folderPlace : null
         )
       : null
   );

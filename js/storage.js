@@ -1,10 +1,11 @@
 // Persistence. Everything degrades gracefully: if storage is blocked/full, the app
 // keeps working in memory.
-//  - localStorage: progress, last-session results, recents metadata, prefs, theme
+//  - localStorage: progress, last-session results, recents metadata, folders, prefs, theme
 //  - IndexedDB:    full JSON copies of recently loaded sets (can be large: base64 images)
 //  - backup:       exportAll() / importAll() move all of the above as one JSON object (format in backup.js)
 
-import { KEY_PREFIX, MAX_RECENTS, isBackupKey, makeBackup, mergeBackup, validateBackup } from './backup.js';
+import { KEY_PREFIX, isBackupKey, makeBackup, mergeBackup, validateBackup } from './backup.js';
+import { capRecents, filedKeys, moveSet, normalizeFolders } from './folders.js';
 
 const PREFIX = KEY_PREFIX;
 let _ls;
@@ -133,18 +134,27 @@ export function getRecents() {
 
 export async function addRecent(entry, text) {
   const hasCopy = text ? await putSetCopy(entry.key, text) : false;
-  let list = getRecents().filter((r) => r.key !== entry.key);
+  const list = getRecents().filter((r) => r.key !== entry.key);
   list.unshift({ ...entry, hasCopy, openedAt: Date.now() });
-  const dropped = list.slice(MAX_RECENTS);
-  list = list.slice(0, MAX_RECENTS);
+  // Sets in a folder don't count toward the limit; the oldest unfiled ones fall off.
+  const { kept, dropped } = capRecents(list, filedKeys(getFolders()));
   for (const d of dropped) deleteSetCopy(d.key);
-  setJSON('recents', list);
+  setJSON('recents', kept);
 }
 
+/** Remove a set from Recent (and from its folder) and delete its saved copy. */
 export function removeRecent(key) {
   setJSON('recents', getRecents().filter((r) => r.key !== key));
+  if (folderKeysHas(key)) saveFolders(moveSet(getFolders(), key, null));
   deleteSetCopy(key);
 }
+
+/* ---------- folders (#55; model in folders.js) ---------- */
+
+/** User folders [{id, name, setKeys}] in the order they were made ([] if none or unreadable). */
+export const getFolders = () => normalizeFolders(getJSON('folders', []));
+export const saveFolders = (folders) => setJSON('folders', normalizeFolders(folders));
+const folderKeysHas = (key) => filedKeys(getFolders()).has(key);
 
 /* ---------- backup / restore ---------- */
 

@@ -965,6 +965,62 @@ try {
     log('manual builder: Open set… loads the example, an edit downloads with nothing else changed; Delete asks; New set clears');
   }
 
+  /* ---------- set folders (#55) ---------- */
+  {
+    await page.goto(site);
+    await page.waitForSelector('#bundled-list a.set-title');
+    assert.match(await page.textContent('#folder-premade summary'), /Premade sets\s*1 set/);
+    assert.equal(await page.locator('#bundled-list .set-item').count(), 1, 'the example is in Premade sets');
+    assert.equal(await page.locator('#folder-premade button:has-text("Rename")').count(), 0, 'Premade sets has no Rename or Delete');
+    await page.click('#new-folder-btn');
+    await page.waitForSelector('dialog.folder-dialog[open]');
+    await page.click('dialog.folder-dialog button:has-text("Make folder")');
+    await page.waitForSelector('dialog.folder-dialog .field-error:has-text("Enter a folder name.")');
+    await a11y('folder-new');
+    await page.fill('dialog.folder-dialog input[type=text]', 'Smoke folder');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog.folder-dialog', { state: 'detached' });
+    const folder = page.locator('details.folder:has(.folder-name:text-is("Smoke folder"))');
+    await folder.locator('.empty').waitFor();
+    assert.match(await folder.locator('summary').textContent(), /0 sets/);
+    log('folders: Premade sets lists the example; New folder… checks the name and makes an empty folder');
+
+    const builtRecent = '#recent-list .set-item:has-text("Smoke built set")';
+    await page.click(`${builtRecent} .move-btn`);
+    await page.waitForSelector('dialog.folder-dialog[open] fieldset');
+    await a11y('folder-move');
+    await page.check('dialog.folder-dialog label:has-text("Smoke folder") input');
+    await page.click('dialog.folder-dialog .modal-actions button:has-text("Move")');
+    await page.waitForSelector('dialog.folder-dialog', { state: 'detached' });
+    await folder.locator('.set-item:has-text("Smoke built set")').waitFor();
+    assert.match(await page.textContent(`${builtRecent} .set-meta`), /in Smoke folder/);
+    assert.equal(await page.locator('#recent-list .set-item:has-text("Example: Mixed") .move-btn').count(), 0, 'premade sets stay in Premade sets');
+    await a11y('library-folders');
+    await folder.locator('summary').click();
+    await page.reload();
+    await page.waitForSelector('#bundled-list a.set-title');
+    assert.equal(await folder.evaluate((d) => d.open), false, 'collapsed state remembered');
+    await folder.locator('summary').click();
+    await folder.locator('button:has-text("Open")').click();
+    await page.waitForSelector('#start-title:has-text("Smoke built set")');
+    assert.equal(await page.textContent('#folder-place'), 'In Smoke folder');
+    log('folders: Move… files a recent set, which shows in its folder after a reload; the Start screen says which folder');
+
+    await page.goto(site);
+    await folder.locator('button:has-text("Rename…")').click();
+    await page.fill('dialog.folder-dialog input[type=text]', 'Smoke renamed');
+    await page.click('dialog.folder-dialog button:has-text("Rename")');
+    const renamed = page.locator('details.folder:has(.folder-name:text-is("Smoke renamed"))');
+    await renamed.locator('button:has-text("Delete…")').click();
+    await page.waitForSelector('dialog[open] h2:has-text("Delete \\"Smoke renamed\\"?")');
+    await a11y('folder-delete');
+    await page.click('dialog[open] button:has-text("Delete folder")');
+    await page.waitForSelector('dialog[open]', { state: 'detached' });
+    assert.equal(await renamed.count(), 0);
+    assert.doesNotMatch(await page.textContent(`${builtRecent} .set-meta`), /in Smoke/, 'the set is kept, unfiled');
+    log('folders: Rename… renames; Delete… asks first and keeps the set in Recent');
+  }
+
   /* ---------- explanation renderer edge cases (sets that skipped validation) ---------- */
   {
     const r = await page.evaluate(async () => {
@@ -1395,13 +1451,16 @@ try {
     await bp.waitForSelector('#builder-save:has-text("Couldn\'t save the draft")');
     await bp.goto(site);
     await bp.waitForSelector('#bundled-list a.set-title');
-    await b.close();
     await bp.click('#merge-btn');
     await bp.waitForSelector('dialog.merge-dialog[open] .merge-note:has-text("Browser storage is blocked")');
     assert.equal(await bp.locator('dialog.merge-dialog .merge-source').count(), 1, 'only the bundled set is offered');
     await bp.click('dialog.merge-dialog button:has-text("Cancel")');
     await bp.waitForSelector('dialog.merge-dialog', { state: 'detached' });
-    log('with storage blocked, Back up and Restore… are disabled with an explanation; text size, the builder and Merge sets… still work');
+    assert.equal(await bp.isDisabled('#new-folder-btn'), true, 'no folders without storage');
+    assert.equal(await bp.isVisible('#folders-blocked'), true);
+    assert.equal(await bp.locator('#folder-list details.folder').count(), 1, 'only Premade sets');
+    await b.close();
+    log('with storage blocked, Back up, Restore… and New folder… are disabled with an explanation; text size, the builder and Merge sets… still work');
   }
 
   for (const [rule, where] of a11yWarnings) console.warn(`  a11y warning: ${rule} in ${[...where].join(', ')}`);

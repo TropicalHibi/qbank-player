@@ -7,6 +7,8 @@ import { backupFilename, looksLikeBackup, summarizeBackup, validateBackup, plura
 import { setKey, isSessionValid, normalizeSession, buildSession, scoreSession } from './session.js';
 import * as store from './storage.js';
 import { relativeTime } from './util.js';
+import { PREMADE_ID, PREMADE_NAME, filedKeys, folderOf, moveSet, premadeUrls, pruneFolders, recentsToShow } from './folders.js';
+import { confirmDeleteFolder, openMoveDialog, openNewFolderDialog, openRenameDialog } from './folderui.js';
 import { renderStart } from './start.js';
 import { startQuiz } from './quiz.js';
 import { renderResults } from './results.js';
@@ -107,8 +109,8 @@ function showLibrary() {
   state.key = null;
   state.url = null;
   show('library');
-  renderRecents();
-  renderBundled();
+  renderLibraryLists();
+  loadBundled();
   renderDataSection();
   focusHeading(views.library);
 }
@@ -219,114 +221,167 @@ async function restoreFlow(backup, sourceLabel) {
   if (r.errors.length) showLoadErrors({ errors: r.errors }, sourceLabel, 'Some data could not be restored');
 }
 
-function renderRecents() {
-  const list = store.getRecents();
-  $('#recent-section').hidden = list.length === 0;
-  $('#recent-list').replaceChildren(
-    ...list.map((r) => {
-      const prog = store.loadProgress(r.key);
-      const inProgress = prog && !prog.finished && Array.isArray(prog.items) && prog.items.length > 0;
-      const answered = inProgress ? prog.items.filter((i) => i && i.chosen !== null).length : 0;
-      const last = store.loadLastResult(r.key);
-      const meta = [
-        `${r.count} question${r.count === 1 ? '' : 's'}`,
-        r.url ? `from ${r.url}` : 'local file',
-        `opened ${relativeTime(r.openedAt)}`,
-        last ? `last score ${last.score}/${last.total}` : null,
-      ].filter(Boolean);
-      const canOpen = !!r.url || r.hasCopy;
-      return el(
-        'li',
-        { class: 'set-item' },
-        el(
-          'div',
-          { class: 'set-info' },
-          el('div', { class: 'set-title', text: r.title }, ' ', inProgress ? el('span', { class: 'badge badge-warn', text: `In progress ${answered}/${prog.items.length}` }) : null),
-          el('div', { class: 'set-meta', text: meta.join(' · ') })
-        ),
-        el(
-          'div',
-          { class: 'btn-row' },
-          inProgress && canOpen ? el('button', { class: 'btn btn-primary btn-sm', type: 'button', text: 'Resume', on: { click: () => openRecent(r, true) } }) : null,
-          canOpen
-            ? el('button', { class: 'btn btn-sm', type: 'button', text: 'Open', attrs: { 'aria-label': `Open ${r.title}` }, on: { click: () => openRecent(r, false) } })
-            : el('span', { class: 'muted small', text: 'Reload the file to open' }),
-          el('button', {
+/* ---------- Recent and folders (#55) ---------- */
+
+/** URLs of the bundled sets (always in Premade sets). Before sets/index.json loads, any sets/ URL counts. */
+const isPremade = (r) => !!r.url && (bundledCache ? premadeUrls(bundledCache).has(r.url) : r.url.startsWith('sets/'));
+const canFile = (r) => store.storageAvailable() && !isPremade(r) && (!!r.url || r.hasCopy);
+
+function progressInfo(key) {
+  const prog = key && store.loadProgress(key);
+  const inProgress = !!(prog && !prog.finished && Array.isArray(prog.items) && prog.items.length > 0);
+  return { prog, inProgress, answered: inProgress ? prog.items.filter((i) => i && i.chosen !== null).length : 0 };
+}
+
+/**
+ * One saved set (a recent entry) as a list item. `folder` is the user folder it is listed under
+ * (null in Recent); `filedIn` is the folder that holds it, for the Recent list's meta line.
+ */
+function recentItem(r, { folder = null, filedIn = null } = {}) {
+  const { prog, inProgress, answered } = progressInfo(r.key);
+  const last = store.loadLastResult(r.key);
+  const meta = [
+    `${r.count} question${r.count === 1 ? '' : 's'}`,
+    r.url ? `from ${r.url}` : 'local file',
+    `opened ${relativeTime(r.openedAt)}`,
+    last ? `last score ${last.score}/${last.total}` : null,
+    !folder && filedIn ? `in ${filedIn.name}` : null,
+  ].filter(Boolean);
+  const canOpen = !!r.url || r.hasCopy;
+  return el(
+    'li',
+    { class: 'set-item', dataset: { key: r.key } },
+    el(
+      'div',
+      { class: 'set-info' },
+      el('div', { class: 'set-title', text: r.title }, ' ', inProgress ? el('span', { class: 'badge badge-warn', text: `In progress ${answered}/${prog.items.length}` }) : null),
+      el('div', { class: 'set-meta', text: meta.join(' · ') })
+    ),
+    el(
+      'div',
+      { class: 'btn-row' },
+      inProgress && canOpen ? el('button', { class: 'btn btn-primary btn-sm', type: 'button', text: 'Resume', on: { click: () => openRecent(r, true) } }) : null,
+      canOpen
+        ? el('button', { class: 'btn btn-sm', type: 'button', text: 'Open', attrs: { 'aria-label': `Open ${r.title}` }, on: { click: () => openRecent(r, false) } })
+        : el('span', { class: 'muted small', text: 'Reload the file to open' }),
+      canFile(r)
+        ? el('button', {
+            class: 'btn btn-sm move-btn',
+            type: 'button',
+            text: 'Move…',
+            attrs: { 'aria-label': `Move ${r.title} to a folder` },
+            on: { click: () => moveToFolder(r) },
+          })
+        : null,
+      folder
+        ? el('button', {
+            class: 'btn btn-sm btn-ghost',
+            type: 'button',
+            text: '✕',
+            attrs: { 'aria-label': `Take ${r.title} out of ${folder.name}` },
+            on: { click: () => unfile(r, folder) },
+          })
+        : el('button', {
             class: 'btn btn-sm btn-ghost',
             type: 'button',
             text: '✕',
             attrs: { 'aria-label': `Remove ${r.title} from recent` },
-            on: { click: () => confirmRemoveRecent(r, inProgress) },
+            on: { click: () => confirmRemoveRecent(r, inProgress, filedIn) },
           })
+    )
+  );
+}
+
+/** Saved folders with sets that are no longer saved here dropped (and the cleaned list saved). */
+function currentFolders(recents) {
+  const folders = store.getFolders();
+  const pruned = pruneFolders(folders, recents.map((r) => r.key));
+  if (JSON.stringify(pruned) !== JSON.stringify(folders)) store.saveFolders(pruned);
+  return pruned;
+}
+
+function renderLibraryLists() {
+  const recents = store.getRecents();
+  const folders = currentFolders(recents);
+  const filed = filedKeys(folders);
+  const shown = recentsToShow(recents, filed);
+  $('#recent-section').hidden = shown.length === 0;
+  $('#recent-list').replaceChildren(...shown.map((r) => recentItem(r, { filedIn: folderOf(folders, r.key) })));
+  renderFolders(recents, folders);
+}
+
+function collapsedFolders() {
+  const c = store.loadPrefs().collapsedFolders;
+  return new Set(Array.isArray(c) ? c.filter((x) => typeof x === 'string') : []);
+}
+
+/** A collapsible folder: summary with name and set count, then `children`. Open/closed is remembered. */
+function folderSection({ id, name, count, collapsed }, ...children) {
+  const d = el(
+    'details',
+    { class: 'folder', id: `folder-${id}`, open: !collapsed.has(id) },
+    el('summary', {}, el('span', { class: 'folder-name', text: name }), ' ', el('span', { class: 'folder-count', text: count == null ? '' : pluralize(count, 'set') })),
+    el('div', { class: 'folder-body' }, ...children)
+  );
+  d.addEventListener('toggle', () => {
+    const c = collapsedFolders();
+    if (d.open === !c.has(id)) return;
+    if (d.open) c.delete(id);
+    else c.add(id);
+    store.savePrefs({ collapsedFolders: [...c] });
+  });
+  return d;
+}
+
+function renderFolders(recents = store.getRecents(), folders = currentFolders(recents)) {
+  const ok = store.storageAvailable();
+  $('#new-folder-btn').disabled = !ok;
+  $('#folders-blocked').hidden = ok;
+  $('#new-folder-btn').setAttribute('aria-describedby', ok ? 'folders-note' : 'folders-note folders-blocked');
+  const collapsed = collapsedFolders();
+  const byKey = new Map(recents.map((r) => [r.key, r]));
+  $('#folder-list').replaceChildren(
+    folderSection({ id: PREMADE_ID, name: PREMADE_NAME, count: bundledCache ? bundledCache.length : null, collapsed }, premadeList(recents)),
+    ...folders.map((f) => {
+      const sets = f.setKeys.map((k) => byKey.get(k)).filter(Boolean);
+      return folderSection(
+        { id: f.id, name: f.name, count: sets.length, collapsed },
+        el(
+          'div',
+          { class: 'btn-row folder-tools' },
+          el('button', { class: 'btn btn-sm', type: 'button', text: 'Rename…', attrs: { 'aria-label': `Rename folder ${f.name}` }, on: { click: () => renameFolderFlow(f) } }),
+          el('button', { class: 'btn btn-sm', type: 'button', text: 'Delete…', attrs: { 'aria-label': `Delete folder ${f.name}` }, on: { click: () => deleteFolderFlow(f, sets.length) } })
+        ),
+        el(
+          'ul',
+          { class: 'set-list' },
+          sets.length ? sets.map((r) => recentItem(r, { folder: f })) : el('li', { class: 'empty', text: 'No sets yet. Use Move… on a recent set to file it here.' })
         )
       );
     })
   );
 }
 
-async function confirmRemoveRecent(r, inProgress) {
-  const ok = await showModal({
-    title: 'Remove from recent?',
-    body: inProgress ? `"${r.title}" has an unfinished session. Removing it also deletes that progress.` : `"${r.title}" will be removed from this list.`,
-    actions: [
-      { label: 'Cancel', value: false },
-      { label: 'Remove', value: true, variant: 'primary' },
-    ],
-    dismissValue: false,
-  });
-  if (!ok) return;
-  store.removeRecent(r.key);
-  store.clearProgress(r.key);
-  renderRecents();
-  toast('Removed from recent');
-}
-
-async function openRecent(r, resume) {
-  if (r.url) {
-    location.href = setHref(r.url, resume);
-    return;
+/** The Premade sets list: every set in sets/index.json. */
+function premadeList(recents) {
+  const ul = el('ul', { id: 'bundled-list', class: 'set-list' });
+  if (bundledError) {
+    ul.append(el('li', { class: 'empty', text: `Could not load sets/index.json (${bundledError}).` }));
+    return ul;
   }
-  showLoading();
-  const text = await store.getSetCopy(r.key);
-  if (!text) {
-    showLibrary();
-    showLoadErrors({ errors: ['No saved copy of this set is available in this browser (storage may have been cleared). Load the file again.'] }, r.title);
-    return;
-  }
-  await handleResult(loadSetFromText(text), { sourceLabel: r.title, resume });
-}
-
-let bundledCache = null;
-/** The bundled set manifest (cached after the first successful fetch); throws on failure. */
-async function getBundledIndex() {
-  if (bundledCache) return bundledCache;
-  const res = await fetch('sets/index.json', { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
-  if (!Array.isArray(data)) throw new Error('index.json is not an array');
-  bundledCache = data.filter((m) => m && typeof m.file === 'string');
-  return bundledCache;
-}
-
-async function renderBundled() {
-  const ul = $('#bundled-list');
-  try {
-    await getBundledIndex();
-  } catch (e) {
-    ul.replaceChildren(el('li', { class: 'empty', text: `Could not load sets/index.json (${e.message}).` }));
-    return;
+  if (!bundledCache) {
+    ul.append(el('li', { class: 'empty', text: 'Loading…' }));
+    return ul;
   }
   if (!bundledCache.length) {
-    ul.replaceChildren(el('li', { class: 'empty', text: 'No bundled sets yet.' }));
-    return;
+    ul.append(el('li', { class: 'empty', text: 'No premade sets yet.' }));
+    return ul;
   }
-  const recents = store.getRecents();
-  ul.replaceChildren(
+  ul.append(
     ...bundledCache.map((m) => {
       const url = `sets/${m.file}`;
       const recent = recents.find((r) => r.url === url);
-      const prog = recent && store.loadProgress(recent.key);
-      const inProgress = prog && !prog.finished && Array.isArray(prog.items);
+      const { inProgress } = progressInfo(recent?.key);
       const title = m.title || m.file;
       return el(
         'li',
@@ -348,6 +403,84 @@ async function renderBundled() {
       );
     })
   );
+  return ul;
+}
+
+async function newFolderFlow() {
+  if (await openNewFolderDialog()) renderLibraryLists();
+}
+async function renameFolderFlow(f) {
+  if (await openRenameDialog(f)) renderLibraryLists();
+}
+async function deleteFolderFlow(f, count) {
+  if (await confirmDeleteFolder(f, count)) renderLibraryLists();
+}
+async function moveToFolder(r) {
+  if ((await openMoveDialog({ key: r.key, title: r.title })) !== undefined) renderLibraryLists();
+}
+function unfile(r, folder) {
+  if (!store.saveFolders(moveSet(store.getFolders(), r.key, null))) return toast('Could not save: browser storage is blocked or full.');
+  renderLibraryLists();
+  toast(`Took "${r.title}" out of ${folder.name}`);
+}
+
+async function confirmRemoveRecent(r, inProgress, filedIn = null) {
+  const parts = [`"${r.title}" will be removed from this list${filedIn ? ` and from the folder "${filedIn.name}"` : ''}.`];
+  if (inProgress) parts.push('It has an unfinished session, and removing it also deletes that progress.');
+  const ok = await showModal({
+    title: 'Remove from recent?',
+    body: parts.join(' '),
+    actions: [
+      { label: 'Cancel', value: false },
+      { label: 'Remove', value: true, variant: 'primary' },
+    ],
+    dismissValue: false,
+  });
+  if (!ok) return;
+  store.removeRecent(r.key);
+  store.clearProgress(r.key);
+  renderLibraryLists();
+  toast('Removed from recent');
+}
+
+async function openRecent(r, resume) {
+  if (r.url) {
+    location.href = setHref(r.url, resume);
+    return;
+  }
+  showLoading();
+  const text = await store.getSetCopy(r.key);
+  if (!text) {
+    showLibrary();
+    showLoadErrors({ errors: ['No saved copy of this set is available in this browser (storage may have been cleared). Load the file again.'] }, r.title);
+    return;
+  }
+  await handleResult(loadSetFromText(text), { sourceLabel: r.title, resume });
+}
+
+let bundledCache = null;
+let bundledError = null;
+/** The bundled set manifest (cached after the first successful fetch); throws on failure. */
+async function getBundledIndex() {
+  if (bundledCache) return bundledCache;
+  const res = await fetch('sets/index.json', { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error('index.json is not an array');
+  bundledCache = data.filter((m) => m && typeof m.file === 'string');
+  return bundledCache;
+}
+
+/** Load sets/index.json if needed, then redraw the lists (Premade sets and which sets can move). */
+async function loadBundled() {
+  if (bundledCache) return;
+  try {
+    await getBundledIndex();
+    bundledError = null;
+  } catch (e) {
+    bundledError = e.message;
+  }
+  if (state.view === 'library') renderLibraryLists();
 }
 
 /* ---------- merge sets ---------- */
@@ -472,8 +605,24 @@ function showStart() {
     onSplit: () => openSplitDialog({ set: state.set, onPlay: playDerivedSet }),
     editHref: store.getRecents().some((r) => r.key === state.key && r.hasCopy) ? `create.html?edit=${encodeURIComponent(state.key)}#manual` : null,
     onRemoveDuplicates: () => openDedupeDialog({ set: state.set, onPlay: playDerivedSet }),
+    ...startFolderTools(),
   });
   focusHeading(views.start);
+}
+
+/** Move to folder… on the Start screen, for a saved set that isn't a premade one. */
+function startFolderTools() {
+  const r = store.getRecents().find((x) => x.key === state.key);
+  if (!r || !canFile(r)) return {};
+  const key = r.key;
+  return {
+    folderName: folderOf(store.getFolders(), key)?.name || null,
+    onMoveFolder: async () => {
+      const id = await openMoveDialog({ key, title: r.title });
+      if (id === undefined) return undefined;
+      return id ? store.getFolders().find((f) => f.id === id)?.name || null : null;
+    },
+  };
 }
 
 function beginQuiz(session) {
@@ -589,6 +738,7 @@ function wireLibrary() {
     if (ok) $('#paste-input').value = '';
   });
   $('#merge-btn').addEventListener('click', openMerge);
+  $('#new-folder-btn').addEventListener('click', newFolderFlow);
   $('#backup-btn').addEventListener('click', backUp);
   $('#restore-btn').addEventListener('click', () => $('#restore-input').click());
   $('#restore-input').addEventListener('change', (e) => {

@@ -33,6 +33,16 @@ On the **Library** page you can load a set in four ways:
 - paste the JSON into the text box. Markdown code fences and chatty text around the JSON are ignored;
 - open a link like `?set=sets/example.json` or `?set=https://example.org/my-set.json`. For another site, that server has to allow cross-origin requests (CORS).
 
+### Folders
+
+The Library's **Folders** section starts with **Premade sets**, which holds every set that comes with qbank-player (the ones listed in `sets/index.json`). It can't be renamed or deleted, and its sets stay there.
+
+- **New folder…** makes a folder of your own. Folders can be renamed, and each one opens and closes; the Library remembers which are closed.
+- **Move…** on a recent set (or **Move to folder…** on the start screen) puts it in a folder, or takes it out again. A set is in one folder at a time; folders don't nest.
+- The Recent list keeps the 12 most recently opened sets. Sets in a folder don't count toward that limit, so they keep their saved copy until you take them out of the folder.
+- **Delete…** asks first. The folder's sets aren't deleted: they go back to Recent, unfiled.
+- Folders go into backups. Restoring with **Merge** combines folders that came from the same browser and adds the others.
+
 To combine several small sets into one, use **Merge sets…** in the Library. Tick two or more bundled sets, recent sets or files from disk, set a title (default "Merged: A + B") and keep **Remove near-duplicates** on to drop questions whose stem is nearly the same and whose correct answer matches. The preview shows the total, any ids renamed to keep them unique, and each duplicate pair side by side; untick a pair to keep both questions. Then **Play now** or **Download JSON**. The original sets are not changed.
 
 When a set loads, it is checked for near-duplicate questions (same correct answer, nearly the same stem). Each pair is listed with the other load warnings, like `Possible duplicates: q4 and q17 (91% similar).`, and **Remove duplicates…** previews a copy without the second question of each pair (untick a pair to keep both), to **Play now** or **Download JSON**. Sets of more than 2,000 questions skip the check so loading stays fast, and say so.
@@ -197,8 +207,8 @@ Each bundled set gets a shareable link: `https://<user>.github.io/qbank-player/?
 
 ## Privacy
 
-- **Files you load from your computer or paste never leave your browser.** They are parsed locally. Progress, recent sets and preferences are stored in your browser only (localStorage and IndexedDB). There is no server, analytics or tracking.
-- **Backups are files you keep.** In the Library, **Your data → Back up** downloads `qbank-player-backup-YYYY-MM-DD-HHmm.json` with your progress, results, recent sets (including full copies of locally loaded sets) and preferences. Nothing is uploaded. **Restore…** (or dropping the backup file on the page) lets you merge it with or replace the data in this browser; replacing deletes current progress first. Treat backup files like the sets inside them: they may contain material you shouldn't share.
+- **Files you load from your computer or paste never leave your browser.** They are parsed locally. Progress, recent sets, folders and preferences are stored in your browser only (localStorage and IndexedDB). There is no server, analytics or tracking.
+- **Backups are files you keep.** In the Library, **Your data → Back up** downloads `qbank-player-backup-YYYY-MM-DD-HHmm.json` with your progress, results, recent sets (including full copies of locally loaded sets), folders and preferences. Nothing is uploaded. **Restore…** (or dropping the backup file on the page) lets you merge it with or replace the data in this browser; replacing deletes current progress first. Treat backup files like the sets inside them: they may contain material you shouldn't share.
 - **Anything committed to `/sets` is public** once the site is deployed. Don't commit copyrighted question banks, or material you aren't allowed to share.
 - Anything you paste into Claude or another LLM is sent to that provider under its terms.
 - Set content is treated as untrusted. HTML in sets is escaped and never rendered, and images are only loaded from allowed URL schemes.
@@ -208,7 +218,9 @@ Each bundled set gets a shareable link: `https://<user>.github.io/qbank-player/?
 ```text
 index.html, create.html   pages
 css/styles.css            all styles (light/dark tokens)
-js/app.js                 index.html entry: routing, state, library view
+js/app.js                 index.html entry: routing, state, library view (Recent, folders)
+js/folderui.js            Library and start screen folder dialogs (new, rename, delete, move)
+js/folders.js             set folders and the Recent limit (no DOM)
 js/merge.js               Library "Merge sets…" dialog (picker, preview, play/download)
 js/split.js               start screen "Split set…" dialog (by tag or chunk size, preview, download/play)
 js/dedupe.js              "Remove duplicates…" dialog for duplicate warnings on load
@@ -235,6 +247,7 @@ tests/textsize.test.mjs   text size control unit tests (no deps)
 tests/labs.test.mjs       lab values data and search unit tests (no deps)
 tests/calc.test.mjs       calculator logic unit tests (no deps)
 tests/builder.test.mjs    manual builder model unit tests (no deps)
+tests/folders.test.mjs    set folders unit tests (no deps)
 tests/smoke.mjs           Playwright end-to-end smoke test + axe-core accessibility scans (local only)
 ```
 
