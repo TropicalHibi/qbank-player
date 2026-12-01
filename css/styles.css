@@ -1443,6 +1443,29 @@ kbd {
 .review-item .r-flag {
   color: var(--flag);
 }
+/* Confidence breakdown (#31): reuses .tag-table and .callout; meaning is in the text, not color. */
+.conf-table {
+  margin-bottom: 0.5rem;
+}
+.conf-table tbody th {
+  font-weight: 600;
+}
+.conf-callout {
+  margin: 0.75rem 0 0;
+}
+.conf-callout p {
+  margin: 0 0 0.25rem;
+}
+.confidence-results {
+  margin-bottom: 2rem;
+}
+.review-item .r-conf {
+  white-space: nowrap;
+}
+.review-item .r-conf.is-unrated {
+  background: var(--surface-2);
+  color: var(--muted);
+}
 .review-body {
   padding: 0.25rem 1.1rem 1.2rem;
   border-top: 1px solid var(--border);

@@ -529,7 +529,7 @@ test('older saved sessions without pending load with pending = null', () => {
 
 /* ---------- confidence ---------- */
 // Imported here (ESM imports are hoisted) to keep this section self-contained.
-import { setConfidence, canSetConfidence, normalizeConfidence, asksConfidence, CONFIDENCE_LEVELS } from '../js/session.js';
+import { setConfidence, canSetConfidence, normalizeConfidence, asksConfidence, CONFIDENCE_LEVELS, CONFIDENCE_LABELS, confidenceLabel, confidenceTable } from '../js/session.js';
 section('Session: confidence');
 const confSet = mkSet([mkQ('c1', { answer: 0 }), mkQ('c2', { answer: 0 }), mkQ('c3', { answer: 0 }), mkQ('c4', { answer: 0 }), mkQ('c5', { answer: 0 })]);
 const confSession = (mode = 'exam') => buildSession(confSet, { mode, seed: 1, shuffleQuestions: false, shuffleOptions: false });
@@ -607,6 +607,37 @@ test('scoreSession: confidence breakdown and id lists; scoring unaffected', () =
   const none = scoreSession(confSet, confSession());
   assert.deepEqual(none.confidence.unrated, { correct: 0, incorrect: 5 });
   assert.deepEqual([none.confidentWrong, none.luckyRight], [[], []]);
+});
+test('confidenceTable: Low/Medium/High/Unrated rows with counts and accuracy', () => {
+  const t = confidenceTable(scoreSession(confSet, ratedSession()));
+  assert.equal(t.rated, true);
+  assert.deepEqual(
+    t.rows.map((r) => [r.label, r.correct, r.incorrect, r.total, r.accuracy]),
+    [
+      ['Low', 1, 1, 2, 0.5],
+      ['Medium', 0, 0, 0, null],
+      ['High', 1, 1, 2, 0.5],
+      ['Unrated', 0, 1, 1, 0],
+    ]
+  );
+  assert.deepEqual(t.rows.map((r) => r.level), [...CONFIDENCE_LEVELS, 'unrated']);
+});
+test('confidenceTable: not rated when every answer is unrated (card hidden)', () => {
+  const t = confidenceTable(scoreSession(confSet, confSession()));
+  assert.equal(t.rated, false);
+  assert.deepEqual(t.rows[3], { level: 'unrated', label: 'Unrated', correct: 0, incorrect: 5, total: 5, accuracy: 0 });
+  assert.equal(confidenceTable({}).rated, false, 'tolerates a result without a breakdown');
+  const one = confSession('exam');
+  setConfidence(one, 4, 'medium'); // a rating on an unanswered question still counts as rated
+  const t1 = confidenceTable(scoreSession(confSet, one));
+  assert.equal(t1.rated, true);
+  assert.deepEqual([t1.rows[1].incorrect, t1.rows[1].accuracy], [1, 0]);
+});
+test('confidenceLabel: badge text for each level, Not rated otherwise', () => {
+  assert.deepEqual(CONFIDENCE_LEVELS.map(confidenceLabel), ['Low', 'Medium', 'High']);
+  assert.equal(confidenceLabel(null), 'Not rated');
+  assert.equal(confidenceLabel('HIGH'), 'Not rated');
+  assert.equal(CONFIDENCE_LABELS.unrated, 'Unrated');
 });
 test('buildExport includes confidence per response', () => {
   const exp = buildExport(confSet, ratedSession(), new Date(0));

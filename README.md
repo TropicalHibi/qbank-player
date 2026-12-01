@@ -51,6 +51,8 @@ After a set loads you pick the mode, timer, shuffling, whether to ask for confid
 
 Below the options you can rate how sure you are: **Confidence: Low · Medium · High**. Rating is optional and never changes your score; click the active value again to clear it. In tutor mode, rate before you submit; the rating is then locked and shown read-only. In exam mode you can change it until you submit the exam. Turn off **Ask for confidence** on the start screen to hide the control.
 
+If you rated at least one answer, the results add a **Confidence** table (correct, incorrect and accuracy for Low, Medium, High and Unrated) and two callouts: **Wrong but confident** (high confidence but wrong, likely misconceptions) and **Right but unsure** (low confidence but right). Each callout links to the matching review filter, every reviewed question shows a confidence badge, and **Redo wrong-but-confident** / **Redo right-but-unsure** start a session with just those questions.
+
 ### Text size
 
 Use **A−** / **A+** in the header, next to the theme toggle, to make all text smaller or larger: 90%, 100% (default), 112%, 125% or 140%. It applies to every page, including the results and **Create your own**, and on top of your browser's own font-size setting. Your choice is saved in your browser and applied before the page draws, so it doesn't jump. If your browser blocks storage, it resets to 100% on each load. Browser zoom (`Ctrl`/`Cmd` + `+` / `−`) still works as usual.

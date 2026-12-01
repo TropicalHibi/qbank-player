@@ -154,6 +154,26 @@ export const CONFIDENCE_LEVELS = ['low', 'medium', 'high'];
 /** A valid confidence level, or null. */
 export const normalizeConfidence = (v) => (CONFIDENCE_LEVELS.includes(v) ? v : null);
 
+/** Display names for confidence levels, plus 'unrated'. */
+export const CONFIDENCE_LABELS = { low: 'Low', medium: 'Medium', high: 'High', unrated: 'Unrated' };
+
+/** Display label for an item's confidence ('High', …) or 'Not rated'. */
+export const confidenceLabel = (v) => (normalizeConfidence(v) ? CONFIDENCE_LABELS[v] : 'Not rated');
+
+/**
+ * Rows for the results confidence table, from scoreSession()'s `confidence` breakdown:
+ * Low / Medium / High / Unrated, each with correct, incorrect, total and accuracy
+ * (null when the row is empty). `rated` is false when no answer was rated, so the card is hidden.
+ */
+export function confidenceTable(r) {
+  const rows = [...CONFIDENCE_LEVELS, 'unrated'].map((level) => {
+    const { correct = 0, incorrect = 0 } = (r.confidence && r.confidence[level]) || {};
+    const total = correct + incorrect;
+    return { level, label: CONFIDENCE_LABELS[level], correct, incorrect, total, accuracy: total ? correct / total : null };
+  });
+  return { rated: rows.some((row) => row.level !== 'unrated' && row.total > 0), rows };
+}
+
 /** Does this session ask for confidence ratings? Older saves have no setting and default to yes. */
 export const asksConfidence = (session) => !(session && session.settings && session.settings.askConfidence === false);
 
