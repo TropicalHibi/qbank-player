@@ -48,9 +48,13 @@ export const isDialogOpen = () => !!document.querySelector('dialog[open]');
 /**
  * In-page modal (no alert/confirm/prompt). Resolves with the clicked action's value,
  * or `dismissValue` on Esc / backdrop click.
- * @param {{title: string, body?: string|Node|Node[], actions?: {label: string, value: any, variant?: string}[], dismissValue?: any}} o
+ *
+ * An action may have `onClick()`: it runs first, and if it returns (or resolves to)
+ * `false` the dialog stays open — for validation, or a side action like a download.
+ * The button is disabled while a returned promise is pending.
+ * @param {{title: string, body?: string|Node|Node[], actions?: {label: string, value: any, variant?: string, onClick?: () => any}[], dismissValue?: any, className?: string}} o
  */
-export function showModal({ title, body, actions = [{ label: 'OK', value: true, variant: 'primary' }], dismissValue = null }) {
+export function showModal({ title, body, actions = [{ label: 'OK', value: true, variant: 'primary' }], dismissValue = null, className = '' }) {
   return new Promise((resolve) => {
     const titleId = nextId('modal-title');
     const prevFocus = document.activeElement;
@@ -61,7 +65,20 @@ export function showModal({ title, body, actions = [{ label: 'OK', value: true, 
         type: 'button',
         text: a.label,
         on: {
-          click: () => {
+          click: async (e) => {
+            if (a.onClick) {
+              const btn = e.currentTarget;
+              btn.disabled = true;
+              let ok;
+              try {
+                ok = await a.onClick();
+              } finally {
+                btn.disabled = false;
+                // Disabling drops focus to <body>; put it back while the dialog stays open.
+                if (dlg.open && !dlg.contains(document.activeElement)) btn.focus({ preventScroll: true });
+              }
+              if (ok === false || !dlg.open) return;
+            }
             result = a.value;
             dlg.close();
           },
@@ -70,7 +87,7 @@ export function showModal({ title, body, actions = [{ label: 'OK', value: true, 
     );
     const dlg = el(
       'dialog',
-      { class: 'modal', attrs: { 'aria-labelledby': titleId } },
+      { class: ['modal', className], attrs: { 'aria-labelledby': titleId } },
       el(
         'div',
         { class: 'modal-inner' },
@@ -171,11 +188,12 @@ export async function copyWithFeedback(button, text, idleLabel) {
   return ok;
 }
 
-export function downloadText(filename, text, mime = 'application/json') {
+/** `parent`: where the temporary link goes; pass the open modal <dialog>, since the rest of the page is inert then. */
+export function downloadText(filename, text, mime = 'application/json', parent = document.body) {
   const blob = new Blob([text], { type: `${mime};charset=utf-8` });
   const url = URL.createObjectURL(blob);
   const a = el('a', { href: url, attrs: { download: filename }, class: 'offscreen' });
-  document.body.append(a);
+  parent.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);

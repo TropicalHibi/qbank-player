@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 
 import { validateSet } from '../js/validate.js';
-import { mergeSets, splitSet, findDuplicates, stemTokens } from '../js/setops.js';
+import { mergeSets, splitSet, findDuplicates, stemTokens, defaultMergeTitle } from '../js/setops.js';
 
 let passed = 0;
 const failures = [];
@@ -158,7 +158,7 @@ test('produces a valid set with unique ids and renames collisions', () => {
 });
 test('description lists the source titles; title defaults to them', () => {
   const { set } = mergeSets([renal, cardio]);
-  assert.equal(set.title, 'Renal pharm + Cardio pharm');
+  assert.equal(set.title, 'Merged: Renal pharm + Cardio pharm');
   assert.ok(set.description.includes('Renal pharm') && set.description.includes('Cardio pharm'));
 });
 test('does not modify the source sets', () => {
@@ -178,6 +178,43 @@ test('dedupe drops the later duplicate and reports it', () => {
   assert.equal(dropped[0].sourceTitle, 'Cardio pharm');
   assert.equal(dropped[0].duplicateOf, 'renal-pharm:q1');
   assert.ok(dropped[0].score >= 0.8);
+});
+test('keep: a listed duplicate stays in the set and is reported as kept', () => {
+  const { set, dropped, keptDuplicates } = mergeSets([renal, cardio], { dedupe: true, keep: ['c2'] });
+  assertValid(set);
+  assert.equal(set.questions.length, 6);
+  assert.ok(ids(set).includes('c2'));
+  assert.deepEqual(dropped, []);
+  assert.equal(keptDuplicates.length, 1);
+  assert.equal(keptDuplicates[0].id, 'c2');
+  assert.equal(keptDuplicates[0].duplicateOf, 'renal-pharm:q1');
+});
+test('keep: only the listed pair is kept when a set is merged with a copy of itself', () => {
+  const { set, dropped, keptDuplicates } = mergeSets([renal, renal], { dedupe: true, keep: new Set(['renal-pharm-2:q2']) });
+  assertValid(set);
+  assert.deepEqual(ids(set), ['renal-pharm:q1', 'renal-pharm:q2', 'renal-pharm:q3', 'renal-pharm-2:q2']);
+  assert.deepEqual(
+    dropped.map((d) => [d.id, d.duplicateOf]),
+    [
+      ['renal-pharm-2:q1', 'renal-pharm:q1'],
+      ['renal-pharm-2:q3', 'renal-pharm:q3'],
+    ]
+  );
+  assert.deepEqual(
+    keptDuplicates.map((d) => d.id),
+    ['renal-pharm-2:q2']
+  );
+});
+test('keep is ignored without dedupe, and unknown ids are harmless', () => {
+  const r1 = mergeSets([renal, cardio], { keep: ['c2'] });
+  assert.equal(r1.set.questions.length, 6);
+  assert.deepEqual(r1.keptDuplicates, []);
+  const r2 = mergeSets([renal, cardio], { dedupe: true, keep: ['nope'] });
+  assert.deepEqual(r2.dropped.map((d) => d.id), ['c2']);
+});
+test('defaultMergeTitle', () => {
+  assert.equal(defaultMergeTitle(['A', 'B', 'C']), 'Merged: A + B + C');
+  assert.equal(defaultMergeTitle(['A', ' ']), 'Merged: A + Set 2');
 });
 test('sources with the same title still get unique ids', () => {
   const { set, renamed } = mergeSets([renal, renal, renal]);

@@ -54,14 +54,15 @@ DOM-free (also run under Node and are unit-tested): `util.js`, `validate.js`, `l
 - `js/app.js`: index.html entry point; routing (Library → Start → Quiz → Results), app state, and the Library view (file/paste/`?set=` loading, bundled and recent sets).
 - `js/backup.js`: backup file format; `validateBackup()`, the pure `mergeBackup()` rules (newer progress/results win, recents merged and capped, backup prefs win), `backupFilename()`.
 - `js/create.js`: create.html; tab registry (the manual builder will go here) and the prompt generator form.
-- `js/dom.js`: `el()` element builder, `setChildren()`, `showModal()`, lightbox, toast, aria-live `announce()`, clipboard, downloads.
+- `js/dom.js`: `el()` element builder, `setChildren()`, `showModal()` (an action's `onClick` returning `false` keeps it open; `className` for wider dialogs), lightbox, toast, aria-live `announce()`, clipboard, downloads.
 - `js/loader.js`: turns text, files and URLs into a validated set; strips fences and prose, repairs trailing commas and smart quotes (reported as warnings), reports parse errors with line and column.
+- `js/merge.js`: the Library's "Merge sets…" dialog: picker (bundled sets, recents with a saved copy, files), title and near-duplicate options, preview with renamed ids and per-pair keep, Play now / Download JSON. Uses `mergeSets()` from `setops.js`.
 - `js/prompt.js`: the single prompt template, `fillPrompt()`, the inline `SCHEMA` copy, and `EXAMPLE_QUESTION`.
 - `js/quiz.js`: quiz view for tutor and exam modes, including the navigator, timers, flags, keyboard shortcuts and progress persistence.
 - `js/render.js`: question rendering shared by the quiz and the results review (stem, image, options, explanations, discriminator, tags).
 - `js/results.js`: results view with score, per-tag breakdown, review list, redo/retake, JSON export and the Claude summary.
 - `js/session.js`: session model; `setKey()`, tag pool filtering, seeded shuffling with answer remap (responses store original indexes), scoring, export, summaries.
-- `js/setops.js`: set operations: `mergeSets()` (renames colliding ids with a source-slug prefix, optional dedupe), `splitSet()` by tag or count, and `findDuplicates()` (stem-token Jaccard plus matching correct answer). Never mutates its inputs.
+- `js/setops.js`: set operations: `mergeSets()` (renames colliding ids with a source-slug prefix, optional dedupe with a `keep` list of ids, default title from `defaultMergeTitle()`: "Merged: A + B"), `splitSet()` by tag or count, and `findDuplicates()` (stem-token Jaccard plus matching correct answer). Never mutates its inputs.
 - `js/start.js`: start screen with mode, timer, shuffle options, tag chips, the "Missed last session" filter and the question count.
 - `js/storage.js`: localStorage (progress, last results, recents, prefs) and IndexedDB (full set copies), with failures caught; `exportAll()` / `importAll()` for backups.
 - `js/theme-init.js`: classic (non-module) script in `<head>` that applies the saved theme and text size before first paint and wires the theme toggle and the A− / A+ text size control. Text size is `textSize` in `qbp:prefs` (90/100/112/125/140), applied as a percentage root `font-size`; `window.qbpTextSize.refresh()` re-applies it after a restore.

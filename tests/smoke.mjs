@@ -941,6 +941,76 @@ try {
   await page.waitForSelector('#load-errors:has-text("Couldn\'t restore \\"broken.json\\"")');
   log('invalid backup, a question set, and broken JSON in Restore… show validation messages');
 
+  /* ---------- merge sets (#27) ---------- */
+  await page.goto(site);
+  await page.waitForSelector('#bundled-list a.set-title');
+  await page.click('#merge-btn');
+  await page.waitForSelector('dialog.merge-dialog[open] .merge-source');
+  const mergeSources = page.locator('dialog.merge-dialog .merge-source');
+  assert.equal(await mergeSources.count(), 1, 'the bundled example (its recent entry is the same set and is not listed twice)');
+  assert.match(await mergeSources.nth(0).textContent(), /Example: Mixed Step 1 Systems\s*5 questions · bundled/);
+  await page.click('dialog.merge-dialog button:has-text("Preview")');
+  await page.waitForSelector('dialog.merge-dialog .merge-error:not([hidden]):has-text("Tick at least two sets")');
+  await mergeSources.nth(0).locator('input').check();
+  await page.setInputFiles('dialog.merge-dialog input[type=file]', path.join(root, 'sets/example.json'));
+  await page.waitForFunction(() => document.querySelectorAll('dialog.merge-dialog .merge-source').length === 2);
+  assert.match(await mergeSources.nth(1).textContent(), /5 questions · file/);
+  assert.equal(await mergeSources.nth(1).locator('input').isChecked(), true, 'an added file is ticked');
+  const mergeTitle = 'Merged: Example: Mixed Step 1 Systems + Example: Mixed Step 1 Systems';
+  assert.equal(await page.inputValue('dialog.merge-dialog input[type=text]'), mergeTitle);
+  assert.equal(await page.isChecked('dialog.merge-dialog .check-row input[type=checkbox]'), true, 'Remove near-duplicates is on by default');
+  await a11y('merge-pick');
+  log('Merge sets…: picker lists the bundled set, needs two sets, adds a file, defaults the title and dedupe');
+
+  await page.click('dialog.merge-dialog button:has-text("Preview")');
+  await page.waitForSelector('dialog.merge-dialog[open] .merge-pairs');
+  assert.equal(await page.textContent('dialog.merge-dialog .merge-count'), '5 questions from 2 sets, 5 near-duplicates dropped.');
+  assert.match(await page.textContent('dialog.merge-dialog .merge-renamed summary'), /^10 ids renamed/);
+  const pairs = page.locator('dialog.merge-dialog .merge-pair');
+  assert.equal(await pairs.count(), 5, 'every question of the copy is reported as a duplicate');
+  assert.equal(await page.locator('dialog.merge-dialog .merge-pair input:checked').count(), 5);
+  assert.match(await pairs.nth(0).textContent(), /ischemic cardiomyopathy.*ischemic cardiomyopathy/s, 'both stems are shown');
+  await a11y('merge-preview');
+  await pairs.nth(0).locator('input').uncheck();
+  await page.waitForSelector('dialog.merge-dialog .merge-count:has-text("6 questions from 2 sets, 4 near-duplicates dropped.")');
+  assert.equal(await pairs.count(), 5, 'a kept pair stays listed');
+  assert.match(await pairs.nth(0).getAttribute('class'), /is-kept/);
+  assert.equal(await page.evaluate(() => document.activeElement?.closest('.merge-pair') !== null), true, 'focus stays on the pair checkbox');
+  log('preview: 5 of 5 reported as duplicates; unticking one pair keeps both (6 questions)');
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'no horizontal page scroll at 375px');
+  assert.equal(
+    await page.evaluate(() => {
+      const d = document.querySelector('dialog.merge-dialog');
+      return d.getBoundingClientRect().right <= window.innerWidth && d.scrollWidth <= d.clientWidth;
+    }),
+    true,
+    'merge preview fits a 375px screen'
+  );
+  await page.setViewportSize({ width: 1100, height: 900 });
+
+  const [mdl] = await Promise.all([page.waitForEvent('download'), page.click('dialog.merge-dialog button:has-text("Download JSON")')]);
+  assert.match(mdl.suggestedFilename(), /^merged-example-mixed-step-1-systems.*\.json$/);
+  const mergedJson = JSON.parse(fs.readFileSync(await mdl.path(), 'utf8'));
+  assert.equal(mergedJson.title, mergeTitle);
+  assert.equal(mergedJson.questions.length, 6);
+  assert.equal(new Set(mergedJson.questions.map((q) => q.id)).size, 6, 'merged ids are unique');
+  assert.equal(await page.isVisible('dialog.merge-dialog[open]'), true, 'the dialog stays open after a download');
+  log('Download JSON saves the 6-question merged set and keeps the dialog open');
+
+  await page.click('dialog.merge-dialog button:has-text("Play now")');
+  await page.waitForSelector('#start-title');
+  assert.equal(await page.textContent('#start-title'), mergeTitle);
+  assert.match(await page.textContent('#view-start'), /6 questions/);
+  await page.click('button[type=submit]:has-text("Start")');
+  await page.waitForSelector('.question-card');
+  await page.click('button:has-text("Save & exit")');
+  await page.waitForSelector('#view-start:not([hidden])');
+  await page.goto(site);
+  await page.waitForSelector(`#recent-list .set-title:has-text("${mergeTitle}")`);
+  log('Play now opens the merged set, which starts and is added to recents');
+
   {
     const b = await browser.newContext();
     await b.addInitScript(() => {
@@ -961,7 +1031,12 @@ try {
     await bp.click('#text-larger');
     assert.equal(await bp.getAttribute('html', 'data-text-size'), '112', 'text size works for the page with storage blocked');
     await b.close();
-    log('with storage blocked, Back up and Restore… are disabled with an explanation; text size still works');
+    await bp.click('#merge-btn');
+    await bp.waitForSelector('dialog.merge-dialog[open] .merge-note:has-text("Browser storage is blocked")');
+    assert.equal(await bp.locator('dialog.merge-dialog .merge-source').count(), 1, 'only the bundled set is offered');
+    await bp.click('dialog.merge-dialog button:has-text("Cancel")');
+    await bp.waitForSelector('dialog.merge-dialog', { state: 'detached' });
+    log('with storage blocked, Back up and Restore… are disabled with an explanation; text size and Merge sets… still work');
   }
 
   for (const [rule, where] of a11yWarnings) console.warn(`  a11y warning: ${rule} in ${[...where].join(', ')}`);

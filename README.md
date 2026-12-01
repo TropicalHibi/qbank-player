@@ -33,6 +33,8 @@ On the **Library** page you can load a set in four ways:
 - paste the JSON into the text box. Markdown code fences and chatty text around the JSON are ignored;
 - open a link like `?set=sets/example.json` or `?set=https://example.org/my-set.json`. For another site, that server has to allow cross-origin requests (CORS).
 
+To combine several small sets into one, use **Merge sets…** in the Library. Tick two or more bundled sets, recent sets or files from disk, set a title (default "Merged: A + B") and keep **Remove near-duplicates** on to drop questions whose stem is nearly the same and whose correct answer matches. The preview shows the total, any ids renamed to keep them unique, and each duplicate pair side by side; untick a pair to keep both questions. Then **Play now** or **Download JSON**. The original sets are not changed.
+
 After a set loads you pick the mode, timer, shuffling, whether to ask for confidence, a tag filter (or **Missed last session**) and how many questions to use, then start.
 
 ### Keyboard shortcuts
@@ -167,6 +169,8 @@ Each bundled set gets a shareable link: `https://<user>.github.io/qbank-player/?
 index.html, create.html   pages
 css/styles.css            all styles (light/dark tokens)
 js/app.js                 index.html entry: routing, state, library view
+js/merge.js               Library "Merge sets…" dialog (picker, preview, play/download)
+js/setops.js              merge, split and near-duplicate detection (no DOM)
 js/start.js, quiz.js, results.js   views
 js/render.js, dom.js      shared rendering and DOM helpers (modal, lightbox, clipboard)
 js/loader.js              file/URL/paste parsing, fence stripping, repairs, parse errors

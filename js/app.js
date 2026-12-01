@@ -10,6 +10,7 @@ import { relativeTime } from './util.js';
 import { renderStart } from './start.js';
 import { startQuiz } from './quiz.js';
 import { renderResults } from './results.js';
+import { openMergeDialog } from './merge.js';
 
 const views = {
   library: $('#view-library'),
@@ -292,19 +293,24 @@ async function openRecent(r, resume) {
 }
 
 let bundledCache = null;
+/** The bundled set manifest (cached after the first successful fetch); throws on failure. */
+async function getBundledIndex() {
+  if (bundledCache) return bundledCache;
+  const res = await fetch('sets/index.json', { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error('index.json is not an array');
+  bundledCache = data.filter((m) => m && typeof m.file === 'string');
+  return bundledCache;
+}
+
 async function renderBundled() {
   const ul = $('#bundled-list');
-  if (!bundledCache) {
-    try {
-      const res = await fetch('sets/index.json', { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (!Array.isArray(data)) throw new Error('index.json is not an array');
-      bundledCache = data.filter((m) => m && typeof m.file === 'string');
-    } catch (e) {
-      ul.replaceChildren(el('li', { class: 'empty', text: `Could not load sets/index.json (${e.message}).` }));
-      return;
-    }
+  try {
+    await getBundledIndex();
+  } catch (e) {
+    ul.replaceChildren(el('li', { class: 'empty', text: `Could not load sets/index.json (${e.message}).` }));
+    return;
   }
   if (!bundledCache.length) {
     ul.replaceChildren(el('li', { class: 'empty', text: 'No bundled sets yet.' }));
@@ -338,6 +344,24 @@ async function renderBundled() {
       );
     })
   );
+}
+
+/* ---------- merge sets ---------- */
+
+async function openMerge() {
+  let bundled = [];
+  try {
+    bundled = await getBundledIndex();
+  } catch {
+    /* offline or missing manifest: recents and files can still be merged */
+  }
+  await openMergeDialog({
+    bundled,
+    recents: store.getRecents().filter((r) => r.hasCopy),
+    storageOk: store.storageAvailable(),
+    getSetCopy: store.getSetCopy,
+    onPlay: (set) => handleResult(loadSetFromText(JSON.stringify(set)), { sourceLabel: set.title }),
+  });
 }
 
 /* ---------- loading ---------- */
@@ -536,6 +560,7 @@ function wireLibrary() {
     const ok = await handleResult(loadSetFromText(text), { sourceLabel: 'pasted JSON' });
     if (ok) $('#paste-input').value = '';
   });
+  $('#merge-btn').addEventListener('click', openMerge);
   $('#backup-btn').addEventListener('click', backUp);
   $('#restore-btn').addEventListener('click', () => $('#restore-input').click());
   $('#restore-input').addEventListener('change', (e) => {
