@@ -495,6 +495,75 @@ try {
     log('exam: rating can change until the exam is submitted');
   }
 
+  /* ---------- confidence in results (#31) ---------- */
+  {
+    // No shuffling, so set order and option order are known: q1..q5 with answers C, A, D, B, E.
+    await page.goto(site + '?set=sets/example.json');
+    await page.waitForSelector('#start-title');
+    await page.check('input[name=mode][value=tutor]');
+    await page.uncheck('label:has-text("Shuffle questions") input');
+    await page.uncheck('label:has-text("Shuffle answer options") input');
+    assert.equal(await page.isChecked('input[name=ask-confidence]'), true);
+    await page.click('button[type=submit]:has-text("Start")');
+    // [confidence key, answer key]: q1 high+wrong, q2 high+right, q3 low+right, q4 low+wrong, q5 unrated+wrong
+    const plan = [['r', 'a'], ['r', 'a'], ['q', 'd'], ['q', 'a'], [null, 'a']];
+    for (let i = 0; i < plan.length; i++) {
+      await page.waitForSelector(`.question-card h2:has-text("Question ${i + 1} of 5")`);
+      if (plan[i][0]) await page.keyboard.press(plan[i][0]);
+      await page.keyboard.press(plan[i][1]);
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('.feedback');
+      await page.keyboard.press('Enter');
+    }
+    await page.waitForSelector('#results-title');
+    const rows = await page.$$eval('.conf-table tbody tr', (trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent)));
+    assert.deepEqual(rows, [
+      ['Low', '1', '1', '50%'],
+      ['Medium', '0', '0', '—'],
+      ['High', '1', '1', '50%'],
+      ['Unrated', '0', '1', '0%'],
+    ]);
+    assert.deepEqual(
+      await page.$$eval('.conf-callout p', (x) => x.map((p) => p.textContent)),
+      ['Wrong but confident: 1 question (likely misconceptions) ', 'Right but unsure: 1 question (review these too) ']
+    );
+    assert.deepEqual(
+      await page.$$eval('.review-item .r-conf', (x) => x.map((b) => b.textContent)),
+      ['Confidence: High', 'Confidence: High', 'Confidence: Low', 'Confidence: Low', 'Confidence: Not rated'],
+      'each reviewed question shows its confidence as text'
+    );
+    log('results: confidence table counts, callouts and badges');
+
+    const visible = () => page.$$eval('.review-list > li:not([hidden]) .r-num', (x) => x.map((n) => n.textContent));
+    await page.click('.review-filter button:has-text("Wrong but confident")');
+    assert.deepEqual(await visible(), ['1.']);
+    await page.click('.review-filter button:has-text("Right but unsure")');
+    assert.deepEqual(await visible(), ['3.']);
+    await page.click('.review-filter button:has-text("All")');
+    await page.click('.conf-callout a:has-text("Review wrong-but-confident")');
+    assert.deepEqual(await visible(), ['1.'], 'callout link applies the matching filter');
+    assert.equal(await page.getAttribute('.review-filter button:has-text("Wrong but confident")', 'aria-pressed'), 'true');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'review-title');
+    await a11y('results-confidence');
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'no horizontal overflow at phone width');
+    await page.setViewportSize({ width: 1100, height: 900 });
+    log('results: confidence filters and callout links; a11y and phone width');
+
+    assert.equal(await page.isDisabled('button:has-text("Redo right-but-unsure (1)")'), false);
+    await page.click('button:has-text("Redo wrong-but-confident (1)")');
+    await page.waitForSelector('.question-card h2:has-text("Question 1 of 1")');
+    assert.match(await page.textContent('.question-card .stem'), /ischemic cardiomyopathy/, 'redo runs the wrong-but-confident question (q1)');
+    log('redo wrong-but-confident runs just those questions');
+    await page.click('button:has-text("Save & exit")');
+    await page.waitForSelector('#start-title');
+    // Put the shuffle prefs back for the rest of the run.
+    await page.evaluate(() => {
+      const p = JSON.parse(localStorage.getItem('qbp:prefs') || '{}');
+      localStorage.setItem('qbp:prefs', JSON.stringify({ ...p, shuffleQuestions: true, shuffleOptions: true }));
+    });
+  }
+
   /* ---------- paste: repaired + broken ---------- */
   await page.goto(site);
   const setText = fs.readFileSync(path.join(root, 'sets/example.json'), 'utf8');
