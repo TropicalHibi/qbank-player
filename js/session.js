@@ -105,6 +105,7 @@ export function buildSession(set, o = {}) {
     createdAt: Date.now(),
     items,
     current: 0,
+    review: null,
     elapsedMs: 0,
     finished: false,
     finishedAt: null,
@@ -135,6 +136,7 @@ export const itemHighlights = (item) => mergeRanges(item && item.highlights);
  * Older saves have no `struck`; it becomes [], and malformed entries are dropped.
  * Older saves have no `highlights`; they become [], and ranges are validated and merged.
  * Older saves have no `confidence`; a missing or unknown value becomes null.
+ * Older saves have no `review`; see normalizeReview().
  */
 export function normalizeSession(set, s) {
   const byId = indexById(set);
@@ -146,7 +148,60 @@ export function normalizeSession(set, s) {
     it.highlights = mergeRanges(it.highlights);
     it.confidence = normalizeConfidence(it.confidence);
   }
+  s.review = normalizeReview(s);
   return s;
+}
+
+/* ----- exam review screen (#14) -----
+ * session.review is the exam's end-of-block review state:
+ *   null                                   not reviewing (also every tutor session)
+ *   { view: 'grid' }                       on the review screen
+ *   { view: 'subset', kind, list }         stepping through a subset of the block;
+ *                                          kind is a REVIEW_KINDS value and list holds item
+ *                                          indexes, snapshotted when the subset was opened so
+ *                                          answering or unflagging doesn't move the question
+ *                                          out from under the user.
+ */
+export const REVIEW_KINDS = ['unanswered', 'flagged', 'all'];
+
+/** Item indexes in a review subset, in block order. */
+export function reviewSubset(session, kind) {
+  const out = [];
+  session.items.forEach((it, i) => {
+    if (kind === 'all' || (kind === 'unanswered' && it.chosen === null) || (kind === 'flagged' && it.flagged)) out.push(i);
+  });
+  return out;
+}
+
+/** { total, answered, unanswered, flagged } for the review screen. */
+export function reviewCounts(session) {
+  const total = session.items.length;
+  const answered = answeredCount(session);
+  return { total, answered, unanswered: total - answered, flagged: session.items.filter((it) => it.flagged).length };
+}
+
+/**
+ * The index after (dir = 1) or before (dir = -1) `idx` within `list` (sorted item indexes),
+ * or -1 if there is none. Works when idx itself is not in the list.
+ */
+export function stepInSubset(list, idx, dir) {
+  if (dir > 0) {
+    for (const i of list) if (i > idx) return i;
+  } else {
+    for (let n = list.length - 1; n >= 0; n--) if (list[n] < idx) return list[n];
+  }
+  return -1;
+}
+
+/** A valid review state for this session, or null. Missing, malformed or tutor-mode state is null. */
+export function normalizeReview(s) {
+  const r = s && s.review;
+  if (!r || typeof r !== 'object' || s.mode !== 'exam' || s.finished) return null;
+  if (r.view === 'grid') return { view: 'grid' };
+  if (r.view !== 'subset' || !REVIEW_KINDS.includes(r.kind) || !Array.isArray(r.list)) return null;
+  const n = s.items.length;
+  const list = [...new Set(r.list.filter((v) => Number.isInteger(v) && v >= 0 && v < n))].sort((a, b) => a - b);
+  return list.length ? { view: 'subset', kind: r.kind, list } : null;
 }
 
 export const CONFIDENCE_LEVELS = ['low', 'medium', 'high'];

@@ -3,7 +3,7 @@
 A static, framework-free web app for playing board-style (USMLE Step 1 / COMLEX Level 1) single-best-answer question sets stored as JSON files. You can generate those sets with Claude (or another LLM) using a prompt the site gives you.
 
 - **Tutor mode**: pick an option, then press **Submit answer** (or `Enter`) to lock it in; you can change your pick until you submit. Right after submitting you see whether it was correct, an explanation for every option, the overall explanation (when the set has one), the key distinction being tested, the question's tags and its source.
-- **Exam mode**: no feedback until the end. You can move between questions, flag them, and change answers until you submit. An optional block timer is available.
+- **Exam mode**: no feedback until the end. You can move between questions, flag them, and change answers until you submit. An optional block timer is available. **Submit…** (or **Review & submit** on the last question) opens a review screen first, like the end-of-block review in the real exam (see [Exam review screen](#exam-review-screen)).
 - **Strike out options** in either mode to rule them out: use the strike button at the right of each option, right-click it, long-press it on touch screens, or press `Shift` with its letter. A struck option can still be selected, which removes the strike. Strikes are saved with your progress, shown in the results review, and don't affect scoring.
 - **Results**: score and timing, a per-tag breakdown (weakest first), a review list you can filter to missed or flagged questions, buttons to redo missed, redo flagged or retake all, a JSON export, and a "Copy summary for Claude" button for requesting a targeted follow-up set.
 - Plain HTML, CSS and ES modules. No build step, no dependencies, no CDNs, no trackers. Works offline once loaded.
@@ -46,13 +46,24 @@ After a set loads you pick the mode, timer, shuffling, whether to ask for confid
 | Key | Action |
 |---|---|
 | `A`–`H` or `1`–`8` | Select an option. `F` is the flag key, so use `6` for option F. In tutor mode this only marks your pick; it isn't graded until you submit |
-| `Enter` | Tutor mode: submit the selected answer, then go to the next question. Exam mode: next question. Finish / Submit on the last one |
+| `Enter` | Tutor mode: submit the selected answer, then go to the next question; Finish on the last one. Exam mode: next question; on the last one (or the last of the subset you're reviewing) it opens the review screen |
 | `Shift` + `A`–`H` or `1`–`8` | Strike out an option, or restore it |
 | `F` | Flag or unflag the question |
 | `L` | Open or close the lab values panel |
 | `Q` / `W` / `R` | Confidence: Low / Medium / High. Press the same key again to clear it. Inside the confidence control, `←` / `→` move between values |
-| `←` / `→` | Previous / next. In tutor mode you can only go back to answered questions |
+| `←` / `→` | Previous / next. In tutor mode you can only go back to answered questions. While reviewing a subset in exam mode they stay inside it |
 | `Esc` | Close a dialog, the image viewer or the lab values panel |
+
+### Exam review screen
+
+In exam mode, **Submit…** in the top bar, or **Review & submit** (`Enter`) on the last question, opens the review screen instead of submitting:
+
+- Counts at the top, for example **32 answered · 6 unanswered · 4 flagged**.
+- A grid of every question in the block. Each cell says **Answered** or **Unanswered** and, when flagged, **⚑ Flagged**, so the status never depends on color. Click a cell to go to that question.
+- **Review unanswered**, **Review flagged** and **Review all** take you back to the questions and step through only that subset. The footer shows where you are (for example *Reviewing flagged: 2 of 4*), **Next** and **Previous** (and `←` / `→`) stay inside the subset, and **Back to review** returns to the grid; so does **Next** on the last question of the subset. The subset is fixed when you open it, so answering or unflagging a question doesn't move you.
+- **Submit exam** still asks for confirmation ("You cannot change answers after submitting.").
+
+The block timer keeps running on the review screen, and if time runs out the exam is submitted automatically. Whether you're on the review screen or in a subset is saved with your progress, so a refresh puts you back where you were. Strikes and highlights are kept but not shown on the review screen. Tutor mode is unchanged: **End session…** asks for confirmation as before.
 
 ### Confidence
 

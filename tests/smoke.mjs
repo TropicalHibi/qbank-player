@@ -372,14 +372,74 @@ try {
   log('exam navigator: answered cells marked with a dot, not color alone');
   await shot('exam');
   await a11y('quiz-exam');
+  // Review screen (#14): Submit… shows the block grid instead of a modal.
+  const reviewShown = () => page.waitForSelector('.review-screen:not([hidden])');
+  const reviewPos = () => page.textContent('.review-pos');
   await page.click('button:has-text("Submit…")');
+  await reviewShown();
+  assert.equal(await page.isHidden('.question-card'), true, 'review screen replaces the question');
+  assert.equal(await page.textContent('.review-counts'), '3 answered · 2 unanswered · 1 flagged');
+  assert.deepEqual(
+    await page.$$eval('.review-cell', (c) => c.map((b) => b.getAttribute('aria-label'))),
+    ['Question 1, answered, flagged', 'Question 2, answered', 'Question 3, unanswered', 'Question 4, unanswered', 'Question 5, answered']
+  );
+  assert.match(await page.textContent('.review-cell >> nth=2'), /Unanswered/, 'status is spelled out, not color only');
+  assert.match(await page.textContent('.review-cell >> nth=0'), /Flagged/);
+  assert.match(await page.textContent('.quiz-bar .timer'), /left$/, 'block timer still shown');
+  await a11y('exam-review');
+  log('exam: Submit… opens the review screen with counts and a labelled grid');
+
+  await page.click('.review-screen button:has-text("Review unanswered")');
+  await page.waitForSelector('.question-card h2:has-text("Question 3 of 5")');
+  assert.equal(await reviewPos(), 'Reviewing unanswered: 1 of 2');
+  assert.equal(await page.isDisabled('.quiz-footer button:has-text("Previous")'), true, 'no previous before the first in the subset');
+  await page.keyboard.press('b');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.question-card h2:has-text("Question 4 of 5")');
+  assert.equal(await reviewPos(), 'Reviewing unanswered: 2 of 2', 'answering keeps the subset as it was');
+  await page.keyboard.press('f');
+  assert.equal(await page.textContent('.quiz-footer .btn-primary'), 'Review screen');
+  await page.keyboard.press('ArrowRight');
+  assert.match(await page.textContent('.question-card h2'), /Question 4 of 5/, 'arrows stay inside the subset');
+  await a11y('quiz-exam-reviewing');
+  await page.keyboard.press('Enter');
+  await reviewShown();
+  assert.equal(await page.textContent('.review-counts'), '4 answered · 1 unanswered · 2 flagged', 'counts update');
+  log('review unanswered: Next/Previous stay in the subset, the last Next returns, counts update');
+
+  await page.click('.review-screen button:has-text("Review flagged")');
+  await page.waitForSelector('.question-card h2:has-text("Question 1 of 5")');
+  assert.equal(await reviewPos(), 'Reviewing flagged: 1 of 2');
+  await page.click('.quiz-footer button:has-text("Next")');
+  await page.waitForSelector('.question-card h2:has-text("Question 4 of 5")');
+  await page.reload();
+  await page.waitForSelector('.resume-card');
+  await page.click('.resume-card button:has-text("Resume")');
+  await page.waitForSelector('.question-card h2:has-text("Question 4 of 5")');
+  assert.equal(await reviewPos(), 'Reviewing flagged: 2 of 2', 'the review subset survives a refresh');
+  await page.click('button:has-text("Back to review")');
+  await reviewShown();
+  await page.click('.review-cell >> nth=2');
+  await page.waitForSelector('.question-card h2:has-text("Question 3 of 5")');
+  assert.equal(await reviewPos(), 'Reviewing all questions: 3 of 5', 'a grid cell jumps to its question');
+  await page.click('button:has-text("Submit…")');
+  await reviewShown();
+  await page.reload();
+  await page.waitForSelector('.resume-card');
+  await page.click('.resume-card button:has-text("Resume")');
+  await reviewShown();
+  log('review flagged, refresh keeps the subset and the review screen, grid cell jumps');
+
+  await page.click('.review-screen button:has-text("Submit exam")');
   await page.waitForSelector('dialog.modal[open]');
-  assert.match(await page.textContent('dialog.modal'), /answered 3 of 5/);
+  assert.match(await page.textContent('dialog.modal'), /answered 4 of 5/);
+  assert.match(await page.textContent('dialog.modal'), /You cannot change answers after submitting/);
   await a11y('modal');
   await page.keyboard.press('Escape');
   await page.waitForSelector('dialog.modal', { state: 'detached' });
-  assert.ok(await page.$('.question-card'), 'Esc cancels submit');
-  await page.click('button:has-text("Submit…")');
+  await reviewShown();
+  log('Esc cancels submit and stays on the review screen');
+  await page.click('.review-screen button:has-text("Submit exam")');
   await shot('exam-submit');
   await page.click('dialog.modal button:has-text("Submit")');
   await page.waitForSelector('#results-title');
@@ -389,8 +449,8 @@ try {
   assert.equal(await page.$$eval('.review-item[open] .option.static.struck', (x) => x.length), 2, 'review shows strikes');
   assert.equal(await page.$('.review-item .strike-btn'), null, 'review strikes are read-only');
   await page.click('.review-filter button:has-text("Flagged")');
-  assert.equal(await page.$$eval('.review-list > li:not([hidden])', (x) => x.length), 1);
-  log('exam mode: change answer, flag, navigate, confirm-submit modal, results');
+  assert.equal(await page.$$eval('.review-list > li:not([hidden])', (x) => x.length), 2);
+  log('exam mode: change answer, flag, navigate, review screen, confirm-submit modal, results');
 
   /* ---------- resume after refresh ---------- */
   await page.click('button:has-text("Retake all")');
