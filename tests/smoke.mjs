@@ -13,6 +13,9 @@ const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Bundled sets (Premade sets), so counts don't need editing each time a premade deck is added.
+const BUNDLED = JSON.parse(fs.readFileSync(path.join(root, 'sets/index.json'), 'utf8')).length;
+const setsLabel = (n) => `${n} set${n === 1 ? '' : 's'}`;
 const BASE = '/qbank-player/';
 const SHOTS = process.argv.includes('--screenshots') ? path.join(root, 'docs', 'screenshots') : null;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -969,8 +972,9 @@ try {
   {
     await page.goto(site);
     await page.waitForSelector('#bundled-list a.set-title');
-    assert.match(await page.textContent('#folder-premade summary'), /Premade sets\s*1 set/);
-    assert.equal(await page.locator('#bundled-list .set-item').count(), 1, 'the example is in Premade sets');
+    assert.match(await page.textContent('#folder-premade summary'), new RegExp(`Premade sets\\s*${setsLabel(BUNDLED)}`));
+    assert.equal(await page.locator('#bundled-list .set-item').count(), BUNDLED, 'every bundled set is in Premade sets');
+    await page.locator('#bundled-list .set-item:has-text("Example: Mixed")').waitFor();
     assert.equal(await page.locator('#folder-premade button:has-text("Rename")').count(), 0, 'Premade sets has no Rename or Delete');
     await page.click('#new-folder-btn');
     await page.waitForSelector('dialog.folder-dialog[open]');
@@ -1263,15 +1267,15 @@ try {
   await page.click('#merge-btn');
   await page.waitForSelector('dialog.merge-dialog[open] .merge-source');
   const mergeSources = page.locator('dialog.merge-dialog .merge-source');
-  assert.equal(await mergeSources.count(), 1, 'the bundled example (its recent entry is the same set and is not listed twice)');
+  assert.equal(await mergeSources.count(), BUNDLED, 'the bundled sets (the example\'s recent entry is the same set and is not listed twice)');
   assert.match(await mergeSources.nth(0).textContent(), /Example: Mixed Step 1 Systems\s*5 questions · bundled/);
   await page.click('dialog.merge-dialog button:has-text("Preview")');
   await page.waitForSelector('dialog.merge-dialog .merge-error:not([hidden]):has-text("Tick at least two sets")');
   await mergeSources.nth(0).locator('input').check();
   await page.setInputFiles('dialog.merge-dialog input[type=file]', path.join(root, 'sets/example.json'));
-  await page.waitForFunction(() => document.querySelectorAll('dialog.merge-dialog .merge-source').length === 2);
-  assert.match(await mergeSources.nth(1).textContent(), /5 questions · file/);
-  assert.equal(await mergeSources.nth(1).locator('input').isChecked(), true, 'an added file is ticked');
+  await page.waitForFunction((n) => document.querySelectorAll('dialog.merge-dialog .merge-source').length === n, BUNDLED + 1);
+  assert.match(await mergeSources.nth(BUNDLED).textContent(), /5 questions · file/);
+  assert.equal(await mergeSources.nth(BUNDLED).locator('input').isChecked(), true, 'an added file is ticked');
   const mergeTitle = 'Merged: Example: Mixed Step 1 Systems + Example: Mixed Step 1 Systems';
   assert.equal(await page.inputValue('dialog.merge-dialog input[type=text]'), mergeTitle);
   assert.equal(await page.isChecked('dialog.merge-dialog .check-row input[type=checkbox]'), true, 'Remove near-duplicates is on by default');
@@ -1453,7 +1457,7 @@ try {
     await bp.waitForSelector('#bundled-list a.set-title');
     await bp.click('#merge-btn');
     await bp.waitForSelector('dialog.merge-dialog[open] .merge-note:has-text("Browser storage is blocked")');
-    assert.equal(await bp.locator('dialog.merge-dialog .merge-source').count(), 1, 'only the bundled set is offered');
+    assert.equal(await bp.locator('dialog.merge-dialog .merge-source').count(), BUNDLED, 'only the bundled sets are offered');
     await bp.click('dialog.merge-dialog button:has-text("Cancel")');
     await bp.waitForSelector('dialog.merge-dialog', { state: 'detached' });
     assert.equal(await bp.isDisabled('#new-folder-btn'), true, 'no folders without storage');
