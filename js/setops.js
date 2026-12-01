@@ -125,18 +125,23 @@ export function findDuplicates(questions, { threshold = DEFAULT_DUP_THRESHOLD } 
  * kept. Sources whose titles slug the same get `-2`, `-3`… so prefixed ids stay unique.
  * With `dedupe`, a question is dropped when findDuplicates() pairs it with an earlier
  * question that was kept (the earliest question of each duplicate group survives).
+ * Merged ids listed in `keep` are never dropped; they are reported in `keptDuplicates`
+ * instead, so a UI can show every pair and let the user keep both questions of one.
  *
  * @param {object[]} sets source sets (not modified)
- * @param {{title?: string, description?: string, dedupe?: boolean, threshold?: number}} [opts]
- *   title defaults to the source titles joined with " + "; description defaults to
- *   "Merged from: <titles>."; threshold is passed to findDuplicates().
+ * @param {{title?: string, description?: string, dedupe?: boolean, threshold?: number, keep?: Iterable<string>}} [opts]
+ *   title defaults to defaultMergeTitle() of the source titles ("Merged: A + B");
+ *   description defaults to "Merged from: <titles>."; threshold is passed to
+ *   findDuplicates(); keep holds merged (possibly renamed) ids.
  * @returns {{
  *   set: object,
  *   renamed: {source: number, sourceTitle: string, from: string, to: string}[],
- *   dropped: {id: string, source: number, sourceTitle: string, duplicateOf: string, score: number}[]
- * }} `source` is the index into `sets`; ids in `dropped` are the merged (possibly renamed) ids.
+ *   dropped: {id: string, source: number, sourceTitle: string, duplicateOf: string, score: number}[],
+ *   keptDuplicates: {id: string, source: number, sourceTitle: string, duplicateOf: string, score: number}[]
+ * }} `source` is the index into `sets`; ids in `dropped` / `keptDuplicates` are the merged
+ *   (possibly renamed) ids, and `duplicateOf` is the earlier question each one matched.
  */
-export function mergeSets(sets, { title, description, dedupe = false, threshold = DEFAULT_DUP_THRESHOLD } = {}) {
+export function mergeSets(sets, { title, description, dedupe = false, threshold = DEFAULT_DUP_THRESHOLD, keep } = {}) {
   if (!Array.isArray(sets) || !sets.length) throw new TypeError('mergeSets: pass a non-empty array of sets.');
   sets.forEach((s, i) => assertSet(s, `mergeSets: sets[${i}]`));
 
@@ -188,8 +193,11 @@ export function mergeSets(sets, { title, description, dedupe = false, threshold 
   });
 
   const dropped = [];
+  const keptDuplicates = [];
   let kept = merged;
   if (dedupe) {
+    const keepIds = new Set(keep ? [...keep].map(String) : []);
+    const isKeptDup = new Array(merged.length).fill(false);
     const pairs = findDuplicates(
       merged.map((m) => m.q),
       { threshold }
@@ -198,21 +206,36 @@ export function mergeSets(sets, { title, description, dedupe = false, threshold 
     // pairs are sorted by a then b; walk by b so an earlier question's fate is known first.
     const byB = [...pairs].sort((x, y) => x.b - y.b || x.a - y.a);
     for (const { a, b, score } of byB) {
-      if (isDropped[b] || isDropped[a]) continue;
-      isDropped[b] = true;
+      if (isDropped[b] || isDropped[a] || isKeptDup[b]) continue;
       const m = merged[b];
-      dropped.push({ id: m.q.id, source: m.source, sourceTitle: titles[m.source], duplicateOf: merged[a].q.id, score });
+      const entry = { id: m.q.id, source: m.source, sourceTitle: titles[m.source], duplicateOf: merged[a].q.id, score };
+      if (keepIds.has(m.q.id)) {
+        isKeptDup[b] = true;
+        keptDuplicates.push(entry);
+      } else {
+        isDropped[b] = true;
+        dropped.push(entry);
+      }
     }
     kept = merged.filter((_, i) => !isDropped[i]);
   }
 
   const set = {
-    title: typeof title === 'string' && title.trim() ? title.trim() : titles.join(' + '),
+    title: typeof title === 'string' && title.trim() ? title.trim() : defaultMergeTitle(titles),
     version: 1,
     description: typeof description === 'string' ? description : `Merged from: ${titles.join('; ')}.`,
     questions: kept.map((m) => m.q),
   };
-  return { set, renamed, dropped };
+  return { set, renamed, dropped, keptDuplicates };
+}
+
+/**
+ * Default title for a merge: "Merged: A + B + C". Blank titles become "Set N".
+ * @param {string[]} titles source set titles, in merge order
+ */
+export function defaultMergeTitle(titles) {
+  const names = (Array.isArray(titles) ? titles : []).map((t, i) => (typeof t === 'string' && t.trim() ? t.trim() : `Set ${i + 1}`));
+  return `Merged: ${names.join(' + ')}`;
 }
 
 /* ---------- split ---------- */
