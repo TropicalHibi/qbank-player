@@ -1079,7 +1079,7 @@
         }
       ],
       "answer": 2,
-      "explanation": "**H. pylori** colonizes the antrum and causes chronic gastritis, most duodenal ulcers and many gastric ulcers, and it raises the risk of gastric adenocarcinoma and MALT lymphoma. Noninvasive tests are the urea breath test and stool antigen. Treatment combines a PPI with antibiotics, such as clarithromycin and amoxicillin, or a bismuth-based quadruple regimen where clarithromycin resistance is common. Duodenal ulcer pain often improves with meals; gastric ulcer pain often worsens.",
+      "explanation": "**H. pylori** colonizes the antrum and causes chronic gastritis, most duodenal ulcers and many gastric ulcers, and it raises the risk of gastric adenocarcinoma and MALT lymphoma. Noninvasive tests are the urea breath test and stool antigen. Treatment combines acid suppression with antibiotics. Bismuth quadruple therapy (PPI, bismuth, tetracycline and metronidazole) is now the preferred first-line regimen in most places, because clarithromycin resistance is common; clarithromycin triple therapy is used only when the strain is known to be susceptible. Duodenal ulcer pain often improves with meals; gastric ulcer pain often worsens.",
       "discriminator": "Curved gram-negative rods on antral epithelium + ulcer = H. pylori, which survives acid with urease (basis of the urea breath test).",
       "tags": [
         "gastrointestinal",
@@ -1522,7 +1522,7 @@
         },
         {
           "text": "Deletion of phenylalanine at position 508 of CFTR",
-          "explanation": "Correct. Meconium ileus is nearly always due to cystic fibrosis. The most common CFTR mutation, ΔF508, makes a misfolded protein that is degraded instead of reaching the cell surface. Thick, dehydrated secretions block the terminal ileum with sticky meconium."
+          "explanation": "Correct. Most cases of meconium ileus (about 80 to 90%) are due to cystic fibrosis. The most common CFTR mutation, ΔF508, makes a misfolded protein that is degraded instead of reaching the cell surface. Thick, dehydrated secretions block the terminal ileum with sticky meconium."
         },
         {
           "text": "Mutation in HFE",
@@ -1534,7 +1534,7 @@
         }
       ],
       "answer": 2,
-      "explanation": "**Cystic fibrosis** is autosomal recessive. CFTR is a chloride channel; defective chloride secretion causes thick secretions in the lungs, pancreas (exocrine insufficiency, deficiency of fat-soluble vitamins), intestine and vas deferens. A sweat chloride above 60 mmol/L confirms the diagnosis. CFTR modulators (for example elexacaftor-tezacaftor-ivacaftor) help eligible patients.",
+      "explanation": "**Cystic fibrosis** is autosomal recessive. CFTR is a chloride channel; defective chloride secretion causes thick secretions in the lungs, pancreas (exocrine insufficiency, deficiency of fat-soluble vitamins), intestine and vas deferens. A sweat chloride of 60 mmol/L or more confirms the diagnosis. CFTR modulators (for example elexacaftor-tezacaftor-ivacaftor) help eligible patients.",
       "discriminator": "Newborn meconium ileus with a microcolon = cystic fibrosis (CFTR ΔF508, misfolded protein degraded).",
       "tags": [
         "gastrointestinal",
@@ -2856,7 +2856,7 @@
         },
         {
           "text": "Oral vancomycin",
-          "explanation": "Correct. This is Clostridioides difficile infection, severe because the WBC count is over 15,000/mm³. Oral vancomycin (or fidaxomicin) is first-line. Vancomycin given by mouth is barely absorbed, so it reaches high concentrations in the colon where the organism lives."
+          "explanation": "Correct. This is Clostridioides difficile infection, severe because the WBC count is over 15,000/mm³. Oral vancomycin or fidaxomicin is first-line; some guidelines prefer fidaxomicin because recurrences are less common. Vancomycin given by mouth is barely absorbed, so it reaches high concentrations in the colon where the organism lives."
         },
         {
           "text": "IV vancomycin",
@@ -3260,7 +3260,7 @@
     },
     {
       "id": "gi-094",
-      "stem": "A 45-year-old woman about to start cisplatin chemotherapy is given an antiemetic that blocks serotonin receptors on vagal afferent nerves in the gut and in the chemoreceptor trigger zone. She also takes an antidepressant that prolongs the QT interval.\n\nWhich adverse effect of the antiemetic makes ECG monitoring advisable?",
+      "stem": "A 45-year-old woman about to start cisplatin chemotherapy is given an antiemetic that blocks serotonin receptors on vagal afferent nerves in the gut and in the chemoreceptor trigger zone. She also takes citalopram for depression.\n\nWhich of the following adverse effects of the antiemetic is most important to monitor for in this patient?",
       "options": [
         {
           "text": "Extrapyramidal symptoms",
@@ -3276,7 +3276,7 @@
         },
         {
           "text": "QT interval prolongation",
-          "explanation": "Correct. Ondansetron, a 5-HT3 antagonist, can prolong the QT interval, especially at high IV doses or with other QT-prolonging drugs or electrolyte disturbances, raising the risk of torsades de pointes."
+          "explanation": "Correct. Ondansetron, a 5-HT3 antagonist, can prolong the QT interval, especially at high IV doses or with other QT-prolonging drugs (such as citalopram) or electrolyte disturbances, raising the risk of torsades de pointes. An ECG before and during treatment is advisable here."
         },
         {
           "text": "Hyperprolactinemia",
