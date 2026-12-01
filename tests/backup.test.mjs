@@ -136,6 +136,37 @@ test(`recents merge is capped at MAX_RECENTS (${MAX_RECENTS})`, () => {
   assert.ok(m.every((r, i) => i === 0 || r.openedAt <= m[i - 1].openedAt));
   assert.ok(!m.some((r) => r.key === 'c0'), 'oldest dropped');
 });
+test('recents merge keeps every set in a folder beyond the cap (#55)', () => {
+  const cur = Array.from({ length: 10 }, (_, i) => recent(`c${i}`, 1000 + i));
+  const inc = Array.from({ length: 10 }, (_, i) => recent(`i${i}`, 2000 + i));
+  const m = mergeRecents(cur, inc, new Set(['c0', 'c1']));
+  assert.equal(m.length, MAX_RECENTS + 2);
+  assert.ok(m.some((r) => r.key === 'c0') && m.some((r) => r.key === 'c1'), 'filed sets kept');
+  assert.ok(!m.some((r) => r.key === 'c2'), 'oldest unfiled dropped');
+});
+test('folders merge by id and their filed sets survive the recents cap (#55)', () => {
+  const cur = { 'qbp:folders': [{ id: 'f1', name: 'Cardio', setKeys: ['c0'] }], 'qbp:recents': Array.from({ length: 12 }, (_, i) => recent(`c${i}`, 1000 + i)) };
+  const inc = {
+    'qbp:folders': [
+      { id: 'f1', name: 'Cardio (old name)', setKeys: ['c1', 'c0'] },
+      { id: 'f2', name: 'Renal', setKeys: ['i0'] },
+    ],
+    'qbp:recents': Array.from({ length: 12 }, (_, i) => recent(`i${i}`, 2000 + i)),
+  };
+  const m = mergeBackup(wrap(cur), wrap(inc)).localStorage;
+  assert.deepEqual(m['qbp:folders'], [
+    { id: 'f1', name: 'Cardio', setKeys: ['c0', 'c1'] },
+    { id: 'f2', name: 'Renal', setKeys: ['i0'] },
+  ]);
+  const keys = m['qbp:recents'].map((r) => r.key);
+  assert.equal(keys.length, MAX_RECENTS + 3, 'the 12 newest unfiled sets plus the filed c0, c1 and i0');
+  assert.ok(keys.includes('c0') && keys.includes('c1') && keys.includes('i0'));
+});
+test('folders only in the backup are added as they are (#55)', () => {
+  const f = [{ id: 'f9', name: 'Neuro', setKeys: ['a'] }];
+  assert.deepEqual(mergeBackup(wrap({}), wrap({ 'qbp:folders': f })).localStorage['qbp:folders'], f);
+  assert.equal(mergeBackup(wrap({ 'qbp:folders': f }), wrap({})).localStorage['qbp:folders'], f, 'current kept when the backup has none');
+});
 test('recents merge ignores malformed entries', () => {
   assert.deepEqual(mergeRecents([null, { title: 'no key' }, recent('a', 1)], 'nope').map((r) => r.key), ['a']);
 });

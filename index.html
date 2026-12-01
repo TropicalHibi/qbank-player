@@ -71,11 +71,20 @@
           <ul id="recent-list" class="set-list"></ul>
         </section>
 
-        <section aria-labelledby="bundled-title">
-          <h2 id="bundled-title">Bundled sets</h2>
-          <ul id="bundled-list" class="set-list">
-            <li class="empty">Loading…</li>
-          </ul>
+        <section aria-labelledby="folders-title" id="folders-section">
+          <div class="section-head">
+            <h2 id="folders-title">Folders</h2>
+            <button class="btn btn-sm" type="button" id="new-folder-btn" aria-describedby="folders-note">New folder…</button>
+          </div>
+          <p class="muted small" id="folders-note">
+            Premade sets holds the sets that come with qbank-player. Sets you file in your own folders are kept
+            however many others you open.
+          </p>
+          <p class="data-blocked small" id="folders-blocked" hidden>
+            Browser storage is blocked or disabled, so folders can't be made or saved. Allow site data for this page
+            to use folders.
+          </p>
+          <div id="folder-list" class="folder-list"></div>
         </section>
 
         <section aria-labelledby="merge-title" id="merge-section" class="card data-card">
