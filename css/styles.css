@@ -115,7 +115,8 @@ body {
   flex-direction: column;
   background: var(--bg);
   color: var(--text);
-  font: 17px/1.55 var(--font);
+  /* rem, never px: the root size follows the browser's font setting and the text size control. */
+  font: 1.0625rem/1.55 var(--font);
 }
 main {
   flex: 1;
@@ -212,6 +213,7 @@ img {
 /* ---------- header / footer ---------- */
 .site-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
   padding: 0.5rem 1rem;
@@ -268,6 +270,52 @@ img {
 }
 .icon-btn:hover {
   background: var(--surface-2);
+}
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+  margin-left: auto;
+}
+/* Text size control: A− / A+ as one pill (see theme-init.js). */
+.text-size {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.text-size button {
+  min-width: 2.6rem;
+  height: var(--tap);
+  padding: 0 0.6rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.text-size button + button {
+  border-left: 1px solid var(--border);
+}
+.text-size button#text-smaller {
+  font-size: 0.85rem;
+}
+.text-size button:hover {
+  background: var(--surface-2);
+}
+.text-size button:focus-visible {
+  outline-offset: -3px;
+}
+.text-size button[aria-disabled='true'] {
+  color: var(--muted);
+  cursor: default;
+}
+.text-size button[aria-disabled='true']:hover {
+  background: transparent;
 }
 .site-footer {
   text-align: center;
@@ -1611,7 +1659,7 @@ dialog {
 /* ---------- responsive ---------- */
 @media (max-width: 720px) {
   body {
-    font-size: 16px;
+    font-size: 1rem;
   }
   main {
     padding: 1rem 0.75rem 2.5rem;
@@ -1646,8 +1694,10 @@ dialog {
     gap: 0.4rem;
     padding: 0.4rem 0.6rem;
   }
+  /* Phones: brand and controls on the first row, the nav on its own row below. */
   .site-nav {
-    flex-wrap: nowrap;
+    order: 3;
+    flex-basis: 100%;
     gap: 0;
   }
   .site-nav a {
