@@ -337,7 +337,7 @@
         },
         {
           "text": "Rathke pouch",
-          "explanation": "Correct. Craniopharyngioma arises from remnants of Rathke pouch, the outpouching of oral ectoderm that forms the anterior pituitary; it is the most common supratentorial tumor in children and is often calcified and cystic."
+          "explanation": "Correct. Craniopharyngioma arises from remnants of Rathke pouch, the outpouching of oral ectoderm that forms the anterior pituitary; it is the most common tumor of the sellar region in children and is often calcified and cystic."
         },
         {
           "text": "Notochord",
@@ -797,7 +797,7 @@
     },
     {
       "id": "q23",
-      "stem": "A 4-year-old boy is brought to the physician because of pubic hair and rapid growth over the past year. He is above the 97th percentile for height, and his bone age is 8 years. Examination shows Tanner stage 3 pubic hair and an enlarged phallus; both testes are small and prepubertal in size. Blood pressure is 132/88 mm Hg, which is well above normal for his age. Serum potassium is 3.2 mEq/L. Plasma renin activity is suppressed, and serum 11-deoxycortisol is elevated. A deficiency of which of the following enzymes is the most likely cause?",
+      "stem": "A 4-year-old boy is brought to the physician because of pubic hair and rapid growth over the past year. He is above the 97th percentile for height, and his bone age is 8 years. Examination shows Tanner stage 3 pubic hair and an enlarged phallus; both testes are small and prepubertal in size. Blood pressure is 132/88 mm Hg, which is well above normal for his age. Serum potassium is 3.2 mEq/L. Plasma renin activity is suppressed. A deficiency of which of the following enzymes is the most likely cause?",
       "options": [
         {
           "text": "21-hydroxylase",
@@ -1937,7 +1937,7 @@
         }
       ],
       "answer": 1,
-      "explanation": "In DKA, insulin deficiency, hyperosmolality and acidemia shift K⁺ out of cells, so serum K⁺ is often normal or high even though osmotic diuresis and vomiting have depleted total-body K⁺. Insulin stimulates Na⁺/K⁺-ATPase and drives K⁺ back into cells, so serum K⁺ falls quickly once treatment starts. Potassium is added to fluids once serum K⁺ falls into the normal range, and insulin is held only if K⁺ is below about 3.3 mEq/L.",
+      "explanation": "In DKA, insulin deficiency, hyperosmolality and acidemia shift K⁺ out of cells, so serum K⁺ is often normal or high even though osmotic diuresis and vomiting have depleted total-body K⁺. Insulin stimulates Na⁺/K⁺-ATPase and drives K⁺ back into cells, so serum K⁺ falls quickly once treatment starts. Potassium is added to the fluids once serum K⁺ falls below about 5.0 to 5.2 mEq/L, and insulin is held only if K⁺ is below about 3.3 mEq/L.",
       "discriminator": "Admission hyperkalemia in DKA masks total-body K⁺ depletion; replace K⁺ as insulin lowers the serum level.",
       "tags": [
         "endocrine",
@@ -2601,7 +2601,7 @@
       "options": [
         {
           "text": "Increased renal K⁺ secretion in the collecting duct",
-          "explanation": "Insulin does not lower K⁺ by renal excretion, and this anuric dialysis patient cannot excrete K⁺ in urine."
+          "explanation": "Insulin does not lower K⁺ by renal excretion, and a patient with end-stage renal disease on dialysis excretes little or no K⁺ in urine."
         },
         {
           "text": "Binding of K⁺ in the gastrointestinal tract",
@@ -2613,7 +2613,7 @@
         },
         {
           "text": "Stimulation of adrenal aldosterone secretion",
-          "explanation": "Aldosterone increases renal K⁺ secretion, which would not work in an anuric patient and is not how insulin acts."
+          "explanation": "Aldosterone increases renal K⁺ secretion, which does little in end-stage renal disease and is not how insulin acts."
         },
         {
           "text": "Stimulation of Na⁺/K⁺-ATPase, shifting K⁺ into cells",
