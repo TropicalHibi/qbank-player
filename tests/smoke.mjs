@@ -170,6 +170,49 @@ try {
       assert.match(await page.$eval('.option[data-display="1"]', (b) => b.className), /\b(correct|incorrect)\b/, 'the changed pick was graded');
       log('tutor confirm-before-submit: empty Enter toast, select → change → submit → reveal');
     } else {
+      if (i === 2) {
+        // Calculator drawer (#26): opens from the top bar with focus on the keypad, takes the
+        // keyboard (12 × 3 = with keys, "b" and "c" don't reach the quiz), Esc closes it, letter
+        // keys pick options again, the value is kept, and opening Lab values swaps the drawers.
+        await page.click('.calc-btn');
+        await page.waitForSelector('.calc-drawer:not([hidden])');
+        assert.equal(await page.getAttribute('.calc-btn', 'aria-expanded'), 'true');
+        assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('calc')), true, 'keypad has focus');
+        const card = await page.$eval('.question-card', (x) => x.getBoundingClientRect().right);
+        const drawerLeft = await page.$eval('.calc-drawer', (x) => x.getBoundingClientRect().left);
+        assert.ok(card <= drawerLeft + 1, `calculator doesn't cover the question on desktop (${card} vs ${drawerLeft})`);
+        await page.keyboard.type('12*3');
+        assert.equal(await page.textContent('.calc-expr'), '12 ×');
+        await page.keyboard.press('Enter');
+        assert.equal(await page.textContent('.calc-value'), '36');
+        assert.equal(await page.textContent('.calc-expr'), '12 × 3 =');
+        await a11y('calculator');
+        await page.keyboard.press('b');
+        assert.equal(await page.$('.option.pending'), null, 'option keys are suspended while the calculator has focus');
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('.calc-drawer', { state: 'hidden' });
+        assert.equal(await page.getAttribute('.calc-btn', 'aria-expanded'), 'false');
+        assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('calc-btn')), true, 'focus back on Calculator');
+        await page.keyboard.press('a');
+        await page.waitForSelector('.option.pending[data-display="0"]');
+        await page.click('.calc-btn');
+        await page.waitForSelector('.calc-drawer:not([hidden])');
+        assert.equal(await page.textContent('.calc-value'), '36', 'value kept after closing');
+        await page.click('.calc-key[data-key="+"]');
+        await page.click('.calc-key[data-key="4"]');
+        await page.click('.calc-key[data-key="="]');
+        assert.equal(await page.textContent('.calc-value'), '40', 'mouse keys work');
+        await page.keyboard.press('c'); // clear, not option C
+        assert.equal(await page.textContent('.calc-value'), '0');
+        await page.keyboard.press('l');
+        await page.waitForSelector('.labs-drawer:not([hidden])');
+        assert.equal(await page.isHidden('.calc-drawer'), true, 'one tool drawer at a time');
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('.labs-drawer', { state: 'hidden' });
+        assert.deepEqual(await page.$$eval('.option.pending', (x) => x.map((b) => b.dataset.display)), ['0'], 'the calculator leaves the pick alone');
+        await page.evaluate(() => document.activeElement?.blur());
+        log('calculator: opens with focus, 12 × 3 = 36 by keyboard, quiz keys suspended, Esc closes, letter key picks, value kept, swaps with lab values');
+      }
       if (i === 3) {
         // Lab values drawer (#20): L opens it, typing in its search doesn't reach the quiz,
         // Esc closes it, and letter keys pick options again.
@@ -898,12 +941,18 @@ try {
     await noHScroll('labs-sheet');
     await mp.keyboard.press('Escape');
     await mp.waitForSelector('.labs-drawer', { state: 'hidden' });
+    await mp.click('.calc-btn');
+    await mp.waitForSelector('.calc-drawer:not([hidden])');
+    await noHScroll('calc-sheet');
+    assert.equal(await mp.$eval('.calc-key[data-key="="]', (b) => b.getBoundingClientRect().bottom <= window.innerHeight), true, 'the whole keypad fits on screen');
+    await mp.keyboard.press('Escape');
+    await mp.waitForSelector('.calc-drawer', { state: 'hidden' });
     await mp.goto(site + 'create.html');
     await mp.waitForSelector('#text-larger');
     assert.equal((await size(mp)).attr, '140', 'create page uses the saved size');
     await noHScroll('create');
     await m.close();
-    log('at 375px and 140%: no horizontal scroll and no serious a11y issues (library, start, quiz, lab values, create)');
+    log('at 375px and 140%: no horizontal scroll and no serious a11y issues (library, start, quiz, lab values, calculator, create)');
 
     for (let i = 0; i < 3; i++) await page.click('#text-smaller');
     assert.equal((await size()).attr, '100');

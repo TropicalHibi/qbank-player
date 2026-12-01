@@ -18,6 +18,7 @@ import { renderStem, renderImage, renderOptions, renderReveal, updateStrikes, ra
 import { indexById, answeredCount, toggleStrike, clearStrike, itemHighlights, asksConfidence, canSetConfidence, setConfidence, CONFIDENCE_LEVELS, reviewSubset, reviewCounts, stepInSubset } from './session.js';
 import { formatClock, addRange, removeRangeAt, LETTERS } from './util.js';
 import { createLabPanel } from './labpanel.js';
+import { createCalcPanel } from './calcpanel.js';
 
 const TICK_MS = 500;
 const SAVE_EVERY_MS = 5000;
@@ -69,6 +70,14 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
     attrs: { 'aria-expanded': 'false', 'aria-controls': labs.element.id, 'aria-keyshortcuts': 'L' },
     on: { click: () => labs.toggle(labsBtn) },
   });
+  const calc = createCalcPanel();
+  const calcBtn = el('button', {
+    class: 'btn btn-sm tool-btn calc-btn',
+    type: 'button',
+    text: 'Calculator',
+    attrs: { 'aria-expanded': 'false', 'aria-controls': calc.element.id },
+    on: { click: () => calc.toggle(calcBtn) },
+  });
   const bar = el(
     'div',
     { class: 'quiz-bar' },
@@ -78,6 +87,7 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
     timerQ,
     el('span', { class: 'spacer' }),
     labsBtn,
+    calcBtn,
     exitBtn,
     endBtn
   );
@@ -163,7 +173,7 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
     el('kbd', { text: '→' }),
     ' move · ',
     el('kbd', { text: 'Esc' }),
-    ' close a dialog or the lab values · select text in the question to highlight it, click a highlight to remove it'
+    ' close a dialog, the lab values or the calculator · select text in the question to highlight it, click a highlight to remove it'
   );
   root.replaceChildren(...[bar, progress, nav, card, reviewPanel, feedbackLive, footer, help].filter(Boolean));
   const questionParts = [progress, nav, card, footer, help];
@@ -718,7 +728,7 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
       labs.toggle(labsBtn);
       return;
     }
-    // Inside the drawer (its scrollable table, its close button), keys belong to the drawer.
+    // Inside a drawer (the lab table, the calculator keypad, a close button), keys belong to the drawer.
     if (t && t.closest && t.closest('.drawer')) return;
     if (onGrid()) return; // the review screen's buttons handle their own keys
     if (!e.shiftKey && (k === 'f' || k === 'F')) {
@@ -786,6 +796,7 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
       window.removeEventListener('resize', onSelectionChange);
       hlBtn.remove();
       labs.destroy();
+      calc.destroy();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', onPageHide);
     },

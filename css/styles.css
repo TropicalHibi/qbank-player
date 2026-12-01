@@ -1822,7 +1822,7 @@ kbd {
   flex: 0 0 auto;
 }
 
-/* ---------- quiz tool drawer + lab values (#13, #20) ---------- */
+/* ---------- quiz tool drawer + lab values (#13, #20); calculator below (#26) ---------- */
 :root {
   --drawer-w: min(28rem, 42vw);
 }
@@ -1943,6 +1943,102 @@ kbd {
 }
 .labs-empty {
   color: var(--muted);
+}
+
+/* ---------- calculator (#26) ---------- */
+.calc {
+  width: 100%;
+  max-width: 22rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 1rem;
+  overflow-y: auto;
+}
+.calc:focus {
+  outline: none;
+}
+.calc:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.calc-screen {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.7rem 0.5rem;
+  margin-bottom: 0.6rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.calc-screen-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.3em;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.calc-memflag {
+  font-weight: 700;
+}
+.calc-memflag[hidden] {
+  display: inline;
+  visibility: hidden;
+}
+.calc-expr {
+  overflow-wrap: anywhere;
+}
+.calc-value {
+  display: block;
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.calc-value.calc-error {
+  color: var(--incorrect);
+}
+.calc-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+.calc-key {
+  padding: 0.4rem 0.2rem;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+.calc-key.calc-mem,
+.calc-key.calc-fn {
+  background: var(--surface-2);
+  font-size: 0.95rem;
+}
+.calc-key.calc-op {
+  background: var(--accent-soft);
+  font-size: 1.25rem;
+}
+.calc-key.calc-eq {
+  grid-column: 1 / -1;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 1.25rem;
+}
+.calc-key:hover {
+  border-color: var(--accent);
+}
+.calc-key.calc-eq:hover {
+  background: var(--accent-hover);
+}
+.calc-key.pressed {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* On phones the sheet only needs to be as tall as the keypad. */
+@media (max-width: 899.98px) {
+  .calc-drawer {
+    height: auto;
+    max-height: 80vh;
+    max-height: 80dvh;
+  }
 }
 
 /* ---------- modal / lightbox / toast ---------- */
