@@ -19,3 +19,4 @@ jobs:
       - run: node tests/setops.test.mjs
       - run: node tests/backup.test.mjs
       - run: node tests/textsize.test.mjs
+      - run: node tests/labs.test.mjs

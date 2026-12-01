@@ -11,6 +11,7 @@ import { el, setChildren, showModal, announce, isDialogOpen, toast, nextId } fro
 import { renderStem, renderImage, renderOptions, renderReveal, updateStrikes, rangeToOffsets, textOffset } from './render.js';
 import { indexById, answeredCount, toggleStrike, clearStrike, itemHighlights, asksConfidence, canSetConfidence, setConfidence, CONFIDENCE_LEVELS } from './session.js';
 import { formatClock, addRange, removeRangeAt, LETTERS } from './util.js';
+import { createLabPanel } from './labpanel.js';
 
 const TICK_MS = 500;
 const SAVE_EVERY_MS = 5000;
@@ -48,6 +49,15 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
   const timerQ = el('span', { class: 'timer' });
   const exitBtn = el('button', { class: 'btn btn-sm btn-ghost', type: 'button', text: 'Save & exit', on: { click: exitQuiz } });
   const endBtn = el('button', { class: 'btn btn-sm', type: 'button', text: exam ? 'Submit…' : 'End session…', on: { click: exam ? confirmSubmit : confirmEnd } });
+  // Top-bar tools (#13) open in a side drawer; only one is open at a time.
+  const labs = createLabPanel();
+  const labsBtn = el('button', {
+    class: 'btn btn-sm tool-btn labs-btn',
+    type: 'button',
+    text: 'Lab values',
+    attrs: { 'aria-expanded': 'false', 'aria-controls': labs.element.id, 'aria-keyshortcuts': 'L' },
+    on: { click: () => labs.toggle(labsBtn) },
+  });
   const bar = el(
     'div',
     { class: 'quiz-bar' },
@@ -56,6 +66,7 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
     timerTotal,
     timerQ,
     el('span', { class: 'spacer' }),
+    labsBtn,
     exitBtn,
     endBtn
   );
@@ -110,11 +121,13 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
     askConf ? [el('kbd', { text: 'Q' }), el('kbd', { text: 'W' }), el('kbd', { text: 'R' }), ' confidence low/medium/high (again to clear) · '] : null,
     el('kbd', { text: 'F' }),
     ' flag · ',
+    el('kbd', { text: 'L' }),
+    ' lab values · ',
     el('kbd', { text: '←' }),
     el('kbd', { text: '→' }),
     ' move · ',
     el('kbd', { text: 'Esc' }),
-    ' close · select text in the question to highlight it, click a highlight to remove it'
+    ' close a dialog or the lab values · select text in the question to highlight it, click a highlight to remove it'
   );
   root.replaceChildren(bar, progress, nav, card, feedbackLive, footer, help);
 
@@ -573,6 +586,13 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
     const t = e.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
     const k = e.key;
+    if (!e.shiftKey && (k === 'l' || k === 'L')) {
+      e.preventDefault(); // keeps the "l" out of the search box that opening focuses
+      labs.toggle(labsBtn);
+      return;
+    }
+    // Inside the drawer (its scrollable table, its close button), keys belong to the drawer.
+    if (t && t.closest && t.closest('.drawer')) return;
     if (!e.shiftKey && (k === 'f' || k === 'F')) {
       e.preventDefault();
       toggleFlag();
@@ -636,6 +656,7 @@ export function startQuiz(root, { set, session, persist, onFinish, onExit }) {
       document.removeEventListener('selectionchange', onSelectionChange);
       window.removeEventListener('resize', onSelectionChange);
       hlBtn.remove();
+      labs.destroy();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', onPageHide);
     },
