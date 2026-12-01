@@ -7,7 +7,7 @@ import { formatDuration, relativeTime } from './util.js';
 
 const DEFAULT_TIMER = 90;
 
-export function renderStart(root, { set, warnings, progress, lastResult, prefs, onStart, onResume, onDiscard, onLibrary }) {
+export function renderStart(root, { set, warnings, duplicates = 0, progress, lastResult, prefs, onStart, onResume, onDiscard, onLibrary, onSplit, onRemoveDuplicates }) {
   const tags = collectTags(set);
   const ids = new Set(set.questions.map((q) => q.id));
   const lastMissed = lastResult && Array.isArray(lastResult.missedIds) ? lastResult.missedIds.filter((id) => ids.has(id)) : null;
@@ -31,15 +31,25 @@ export function renderStart(root, { set, warnings, progress, lastResult, prefs, 
     { class: 'start-head' },
     el('h1', { id: 'start-title', attrs: { tabindex: '-1' }, text: set.title }),
     set.description ? el('p', { class: 'desc', text: set.description }) : null,
-    el('p', { class: 'muted', text: `${set.questions.length} question${set.questions.length === 1 ? '' : 's'}${tags.length ? ` · ${tags.length} tag${tags.length === 1 ? '' : 's'}` : ''}` })
+    el('p', { class: 'muted', text: `${set.questions.length} question${set.questions.length === 1 ? '' : 's'}${tags.length ? ` · ${tags.length} tag${tags.length === 1 ? '' : 's'}` : ''}` }),
+    onSplit ? el('div', { class: 'btn-row start-tools' }, el('button', { class: 'btn btn-sm', id: 'split-btn', type: 'button', text: 'Split set…', on: { click: onSplit } })) : null
   );
 
+  const dupText = duplicates ? `, including ${duplicates} possible duplicate pair${duplicates === 1 ? '' : 's'}` : '';
   const warnBox =
     warnings && warnings.length
       ? el(
           'div',
-          { class: 'notice notice-warn' },
-          el('details', {}, el('summary', { text: `Loaded with ${warnings.length} warning${warnings.length === 1 ? '' : 's'}` }), el('ul', {}, warnings.map((w) => el('li', { text: w }))))
+          { class: 'notice notice-warn load-warnings' },
+          el(
+            'details',
+            {},
+            el('summary', { text: `Loaded with ${warnings.length} warning${warnings.length === 1 ? '' : 's'}${dupText}` }),
+            el('ul', {}, warnings.map((w) => el('li', { text: w })))
+          ),
+          duplicates && onRemoveDuplicates
+            ? el('div', { class: 'btn-row' }, el('button', { class: 'btn btn-sm', id: 'dedupe-btn', type: 'button', text: 'Remove duplicates…', on: { click: onRemoveDuplicates } }))
+            : null
         )
       : null;
 

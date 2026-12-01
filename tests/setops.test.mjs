@@ -2,7 +2,18 @@
 import assert from 'node:assert/strict';
 
 import { validateSet } from '../js/validate.js';
-import { mergeSets, splitSet, findDuplicates, stemTokens, defaultMergeTitle } from '../js/setops.js';
+import {
+  mergeSets,
+  splitSet,
+  splitSetFiles,
+  findDuplicates,
+  stemTokens,
+  defaultMergeTitle,
+  checkDuplicates,
+  removeDuplicates,
+  dedupedTitle,
+  DUP_WARNINGS_SHOWN,
+} from '../js/setops.js';
 
 let passed = 0;
 const failures = [];
@@ -288,6 +299,99 @@ test('rejects bad options', () => {
   assert.throws(() => splitSet(big, { by: 'count' }), RangeError);
   assert.throws(() => splitSet(big, { by: 'nope' }), RangeError);
   assert.throws(() => splitSet(null, { by: 'tag' }), TypeError);
+});
+
+/* ---------- splitSetFiles ---------- */
+section('splitSetFiles');
+test('by count: "<slug>-<n>.json" per chunk', () => {
+  const out = splitSetFiles(big, { by: 'count', size: 3 });
+  assert.deepEqual(
+    out.map((p) => p.filename),
+    ['renal-pharm-1.json', 'renal-pharm-2.json', 'renal-pharm-3.json']
+  );
+  assert.deepEqual(out.map((p) => p.set.questions.length), [3, 3, 1]);
+  out.forEach((p) => assertValid(p.set));
+});
+test('by tag: tag slug per part, "untagged" last', () => {
+  const out = splitSetFiles(big, { by: 'tag' });
+  assert.deepEqual(
+    out.map((p) => p.filename),
+    ['renal-pharm-pharm.json', 'renal-pharm-renal.json', 'renal-pharm-untagged.json']
+  );
+});
+test('by tag: tags that slug the same get unique filenames', () => {
+  const s = mkSet('T', [mkQ('a', 'Alpha one', 'Furosemide', { tags: ['A b'] }), mkQ('b', 'Beta two', 'Furosemide', { tags: ['a-b'] })]);
+  const names = splitSetFiles(s, { by: 'tag' }).map((p) => p.filename);
+  assert.equal(new Set(names).size, 2);
+  assert.deepEqual(names.sort(), ['t-a-b-2.json', 't-a-b.json']);
+});
+
+/* ---------- checkDuplicates ---------- */
+section('checkDuplicates');
+const withDup = mkSet('Renal pharm', [renal.questions[0], renal.questions[1], mkQ('q9', LOOP_REWORDED, 'Furosemide'), renal.questions[2]], { description: 'D' });
+test('one warning per pair, naming both ids and the similarity', () => {
+  const r = checkDuplicates(withDup);
+  assert.equal(r.skipped, false);
+  assert.equal(r.pairs.length, 1);
+  assert.equal(r.pairs[0].idA, 'q1');
+  assert.equal(r.pairs[0].idB, 'q9');
+  assert.match(r.warnings[0], /^Possible duplicates: q1 and q9 \(\d+% similar\)\.$/);
+});
+test('no warnings for a clean set', () => {
+  assert.deepEqual(checkDuplicates(renal), { pairs: [], skipped: false, warnings: [] });
+});
+test('skips sets larger than max, and says so', () => {
+  const r = checkDuplicates(withDup, { max: 3 });
+  assert.equal(r.skipped, true);
+  assert.deepEqual(r.pairs, []);
+  assert.match(r.warnings[0], /^Skipped the check for duplicate questions: this set has 4 questions/);
+});
+test(`lists at most ${DUP_WARNINGS_SHOWN} pairs and counts the rest`, () => {
+  const n = DUP_WARNINGS_SHOWN + 3;
+  const qs = [];
+  for (let i = 0; i < n; i++) {
+    const stem = `Patient ${i} topic${i} alpha${i} beta${i} gamma${i} delta${i}`;
+    qs.push(mkQ(`a${i}`, stem), mkQ(`b${i}`, stem));
+  }
+  const r = checkDuplicates(mkSet('Many', qs));
+  assert.equal(r.pairs.length, n);
+  assert.equal(r.warnings.length, DUP_WARNINGS_SHOWN + 1);
+  assert.equal(r.warnings.at(-1), '…and 3 more possible duplicate pairs.');
+});
+
+/* ---------- removeDuplicates ---------- */
+section('removeDuplicates');
+test('drops the second question of a pair, keeps everything else, leaves the source alone', () => {
+  const before = JSON.stringify(withDup);
+  const r = removeDuplicates(withDup);
+  assert.equal(JSON.stringify(withDup), before, 'source unchanged');
+  assertValid(r.set);
+  assert.deepEqual(ids(r.set), ['q1', 'q2', 'q3']);
+  assert.equal(r.set.title, 'Renal pharm (duplicates removed)');
+  assert.equal(r.set.description, 'D');
+  assert.deepEqual(
+    r.dropped.map((d) => [d.id, d.duplicateOf]),
+    [['q9', 'q1']]
+  );
+  assert.deepEqual(r.keptDuplicates, []);
+  r.set.questions[0].stem = 'changed';
+  assert.notEqual(withDup.questions[0].stem, 'changed', 'questions are copies');
+});
+test('keep: a listed id is kept and reported', () => {
+  const r = removeDuplicates(withDup, { keep: ['q9'] });
+  assert.deepEqual(ids(r.set), ['q1', 'q2', 'q9', 'q3']);
+  assert.deepEqual(r.dropped, []);
+  assert.deepEqual(
+    r.keptDuplicates.map((d) => d.id),
+    ['q9']
+  );
+});
+test('a group of three keeps only the first', () => {
+  const s = mkSet('G', [mkQ('a', LOOP), mkQ('b', LOOP_REWORDED), mkQ('c', LOOP)]);
+  assert.deepEqual(ids(removeDuplicates(s).set), ['a']);
+});
+test('dedupedTitle handles a blank title', () => {
+  assert.equal(dedupedTitle('  '), 'Set (duplicates removed)');
 });
 
 /* ---------- summary ---------- */

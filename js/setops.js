@@ -115,6 +115,103 @@ export function findDuplicates(questions, { threshold = DEFAULT_DUP_THRESHOLD } 
   return pairs.sort((x, y) => x.a - y.a || x.b - y.b);
 }
 
+/**
+ * Decide which questions near-duplicate removal drops. Each question that findDuplicates()
+ * pairs with an earlier question that is still kept is dropped, so the earliest question
+ * of each duplicate group survives. Ids listed in `keep` are never dropped; they are
+ * reported in `keptDuplicates` instead.
+ * @param {object[]} questions
+ * @param {{threshold?: number, keep?: Iterable<string>}} [opts]
+ * @returns {{
+ *   keep: number[],
+ *   dropped: {index: number, id: string, duplicateOf: string, score: number}[],
+ *   keptDuplicates: {index: number, id: string, duplicateOf: string, score: number}[]
+ * }} `keep` lists the indexes of the questions that stay, in order.
+ */
+function dedupeQuestions(questions, { threshold = DEFAULT_DUP_THRESHOLD, keep } = {}) {
+  const keepIds = new Set(keep ? [...keep].map(String) : []);
+  const pairs = findDuplicates(questions, { threshold });
+  const isDropped = new Array(questions.length).fill(false);
+  const isKeptDup = new Array(questions.length).fill(false);
+  const dropped = [];
+  const keptDuplicates = [];
+  // Walk by b so an earlier question's fate is known first.
+  const byB = [...pairs].sort((x, y) => x.b - y.b || x.a - y.a);
+  for (const { a, b, score } of byB) {
+    if (isDropped[b] || isDropped[a] || isKeptDup[b]) continue;
+    const id = String(questions[b].id);
+    const entry = { index: b, id, duplicateOf: String(questions[a].id), score };
+    if (keepIds.has(id)) {
+      isKeptDup[b] = true;
+      keptDuplicates.push(entry);
+    } else {
+      isDropped[b] = true;
+      dropped.push(entry);
+    }
+  }
+  const kept = [];
+  for (let i = 0; i < questions.length; i++) if (!isDropped[i]) kept.push(i);
+  return { keep: kept, dropped, keptDuplicates };
+}
+
+/** Sets with more questions than this skip the duplicate check on load (it would delay loading). */
+export const DUP_CHECK_MAX = 2000;
+/** At most this many "Possible duplicates" warnings are listed; the rest are counted. */
+export const DUP_WARNINGS_SHOWN = 20;
+
+/**
+ * The duplicate check run when a set loads.
+ * @param {object} set a valid set
+ * @param {{threshold?: number, max?: number}} [opts] max: skip sets with more questions
+ * @returns {{
+ *   pairs: {a: number, b: number, idA: string, idB: string, score: number}[],
+ *   skipped: boolean,
+ *   warnings: string[]
+ * }} One warning per pair ("Possible duplicates: q4 and q17 (91% similar)."), at most
+ *   DUP_WARNINGS_SHOWN plus a count of the rest, or one warning saying the check was skipped.
+ */
+export function checkDuplicates(set, { threshold = DEFAULT_DUP_THRESHOLD, max = DUP_CHECK_MAX } = {}) {
+  assertSet(set, 'checkDuplicates: set');
+  const n = set.questions.length;
+  if (n > max) {
+    return {
+      pairs: [],
+      skipped: true,
+      warnings: [`Skipped the check for duplicate questions: this set has ${n.toLocaleString('en-US')} questions, and the check only runs on sets of up to ${max.toLocaleString('en-US')} so loading stays fast.`],
+    };
+  }
+  const pairs = findDuplicates(set.questions, { threshold }).map((p) => ({ ...p, idA: String(set.questions[p.a].id), idB: String(set.questions[p.b].id) }));
+  const warnings = pairs.slice(0, DUP_WARNINGS_SHOWN).map((p) => `Possible duplicates: ${p.idA} and ${p.idB} (${Math.round(p.score * 100)}% similar).`);
+  const rest = pairs.length - DUP_WARNINGS_SHOWN;
+  if (rest > 0) warnings.push(`…and ${rest} more possible duplicate pair${rest === 1 ? '' : 's'}.`);
+  return { pairs, skipped: false, warnings };
+}
+
+/** Title of the copy that removeDuplicates() makes. */
+export const dedupedTitle = (title) => `${typeof title === 'string' && title.trim() ? title.trim() : 'Set'} (duplicates removed)`;
+
+/**
+ * A copy of `set` with near-duplicate questions removed (the first question of each
+ * duplicate pair is kept; see dedupeQuestions()). Ids are unchanged. The copy is titled
+ * dedupedTitle(set.title) so its progress is saved apart from the original's.
+ * @param {object} set source set (not modified)
+ * @param {{threshold?: number, keep?: Iterable<string>, title?: string}} [opts] keep: ids never dropped
+ * @returns {{
+ *   set: object,
+ *   dropped: {id: string, duplicateOf: string, score: number}[],
+ *   keptDuplicates: {id: string, duplicateOf: string, score: number}[]
+ * }}
+ */
+export function removeDuplicates(set, { threshold = DEFAULT_DUP_THRESHOLD, keep, title } = {}) {
+  assertSet(set, 'removeDuplicates: set');
+  const r = dedupeQuestions(set.questions, { threshold, keep });
+  const out = clone(set);
+  out.title = typeof title === 'string' && title.trim() ? title.trim() : dedupedTitle(set.title);
+  out.questions = r.keep.map((i) => out.questions[i]);
+  const strip = ({ id, duplicateOf, score }) => ({ id, duplicateOf, score });
+  return { set: out, dropped: r.dropped.map(strip), keptDuplicates: r.keptDuplicates.map(strip) };
+}
+
 /* ---------- merge ---------- */
 
 /**
@@ -192,32 +289,18 @@ export function mergeSets(sets, { title, description, dedupe = false, threshold 
     }
   });
 
-  const dropped = [];
-  const keptDuplicates = [];
   let kept = merged;
+  let dropped = [];
+  let keptDuplicates = [];
   if (dedupe) {
-    const keepIds = new Set(keep ? [...keep].map(String) : []);
-    const isKeptDup = new Array(merged.length).fill(false);
-    const pairs = findDuplicates(
+    const r = dedupeQuestions(
       merged.map((m) => m.q),
-      { threshold }
+      { threshold, keep }
     );
-    const isDropped = new Array(merged.length).fill(false);
-    // pairs are sorted by a then b; walk by b so an earlier question's fate is known first.
-    const byB = [...pairs].sort((x, y) => x.b - y.b || x.a - y.a);
-    for (const { a, b, score } of byB) {
-      if (isDropped[b] || isDropped[a] || isKeptDup[b]) continue;
-      const m = merged[b];
-      const entry = { id: m.q.id, source: m.source, sourceTitle: titles[m.source], duplicateOf: merged[a].q.id, score };
-      if (keepIds.has(m.q.id)) {
-        isKeptDup[b] = true;
-        keptDuplicates.push(entry);
-      } else {
-        isDropped[b] = true;
-        dropped.push(entry);
-      }
-    }
-    kept = merged.filter((_, i) => !isDropped[i]);
+    const entry = (d) => ({ id: d.id, source: merged[d.index].source, sourceTitle: titles[merged[d.index].source], duplicateOf: d.duplicateOf, score: d.score });
+    dropped = r.dropped.map(entry);
+    keptDuplicates = r.keptDuplicates.map(entry);
+    kept = r.keep.map((i) => merged[i]);
   }
 
   const set = {
@@ -295,4 +378,28 @@ export function splitSet(set, { by, size } = {}) {
   }
 
   throw new RangeError(`splitSet: "by" must be 'tag' or 'count' (got ${JSON.stringify(by)}).`);
+}
+
+/**
+ * splitSet() plus a download filename for each part: "<title slug>-<part>.json", where
+ * <part> is the chunk number (by count) or the tag's slug (by tag; "untagged" for the
+ * untagged part). Filenames are unique (a clash gets "-2", "-3"…).
+ * @param {object} set
+ * @param {{by: 'tag'|'count', size?: number}} opts as splitSet()
+ * @returns {{set: object, filename: string}[]}
+ */
+export function splitSetFiles(set, opts) {
+  const parts = splitSet(set, opts);
+  const title = typeof set.title === 'string' && set.title.trim() ? set.title.trim() : 'Set';
+  const base = slug(title);
+  const used = new Set();
+  return parts.map((part, i) => {
+    let label;
+    if (opts.by === 'count') label = String(i + 1);
+    else label = slug(part.title.startsWith(`${title}: `) ? part.title.slice(title.length + 2) : part.title);
+    let name = `${base}-${label}`;
+    for (let n = 2; used.has(name); n++) name = `${base}-${label}-${n}`;
+    used.add(name);
+    return { set: part, filename: `${name}.json` };
+  });
 }
