@@ -1713,6 +1713,48 @@ kbd {
   }
 }
 
+/* ---------- split set dialog / start tools ---------- */
+.start-tools {
+  margin-top: 0.5rem;
+}
+.load-warnings .btn-row {
+  margin-top: 0.6rem;
+}
+.split-dialog .check-row:has(input:disabled) {
+  color: var(--muted);
+}
+.split-size {
+  margin: 0.25rem 0 0.5rem 1.6rem;
+}
+.split-parts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+  max-height: 20rem;
+  overflow-y: auto;
+}
+.split-part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  min-height: var(--tap);
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.split-part-info {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.split-part .btn-row {
+  flex: 0 0 auto;
+}
+
 /* ---------- modal / lightbox / toast ---------- */
 dialog {
   color: var(--text);

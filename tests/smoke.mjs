@@ -1011,6 +1011,106 @@ try {
   await page.waitForSelector(`#recent-list .set-title:has-text("${mergeTitle}")`);
   log('Play now opens the merged set, which starts and is added to recents');
 
+  /* ---------- duplicate warnings on load (#33) ---------- */
+  {
+    const ex = JSON.parse(fs.readFileSync(path.join(root, 'sets/example.json'), 'utf8'));
+    const dupSet = { ...ex, title: 'Dup check', questions: [...ex.questions, { ...ex.questions[0], id: 'q6' }] };
+    await page.goto(site);
+    await page.fill('#paste-input', JSON.stringify(dupSet));
+    await page.click('#paste-form button[type=submit]');
+    await page.waitForSelector('#start-title');
+    assert.equal(await page.textContent('.load-warnings summary'), 'Loaded with 1 warning, including 1 possible duplicate pair');
+    await page.click('.load-warnings summary');
+    assert.equal(await page.textContent('.load-warnings li'), 'Possible duplicates: q1 and q6 (100% similar).');
+    await a11y('start-duplicates');
+    log('a set with a repeated question loads with a "Possible duplicates" warning');
+
+    await page.click('#dedupe-btn');
+    await page.waitForSelector('dialog.dedupe-dialog[open] .merge-pair');
+    assert.equal(await page.textContent('dialog.dedupe-dialog .merge-count'), '5 questions left, 1 duplicate removed.');
+    assert.match(await page.textContent('dialog.dedupe-dialog .merge-pair label'), /^Drop q6 \(100% similar to q1\)$/);
+    await a11y('dedupe');
+    await page.setViewportSize({ width: 375, height: 800 });
+    assert.equal(
+      await page.evaluate(() => {
+        const d = document.querySelector('dialog.dedupe-dialog');
+        return document.documentElement.scrollWidth <= window.innerWidth && d.getBoundingClientRect().right <= window.innerWidth && d.scrollWidth <= d.clientWidth;
+      }),
+      true,
+      'remove-duplicates dialog fits a 375px screen'
+    );
+    await page.setViewportSize({ width: 1100, height: 900 });
+    const [ddl] = await Promise.all([page.waitForEvent('download'), page.click('dialog.dedupe-dialog button:has-text("Download JSON")')]);
+    assert.equal(ddl.suggestedFilename(), 'dup-check-duplicates-removed.json');
+    assert.equal(JSON.parse(fs.readFileSync(await ddl.path(), 'utf8')).questions.length, 5);
+    await page.click('dialog.dedupe-dialog button:has-text("Play now")');
+    await page.waitForSelector('#start-title:has-text("Dup check (duplicates removed)")');
+    assert.match(await page.textContent('#view-start .start-head'), /5 questions/);
+    assert.equal(await page.$('.load-warnings'), null, 'the cleaned copy has no duplicate warning');
+    await page.click('button[type=submit]:has-text("Start")');
+    await page.waitForSelector('.question-card');
+    assert.match(await page.textContent('.question-card h2'), /Question 1 of 5/);
+    await page.click('button:has-text("Save & exit")');
+    await page.waitForSelector('#view-start:not([hidden])');
+    log('Remove duplicates… previews the pair, downloads and plays a cleaned copy with one fewer question');
+  }
+
+  /* ---------- split set (#33) ---------- */
+  await page.goto(site + '?set=sets/example.json');
+  await page.waitForSelector('#split-btn');
+  await page.click('#split-btn');
+  await page.waitForSelector('dialog.split-dialog[open] .split-part');
+  assert.equal(await page.textContent('dialog.split-dialog .split-count'), '1 set: the whole set, as one file.');
+  assert.equal(await page.inputValue('dialog.split-dialog input[type=number]'), '5', 'default chunk size 20, capped at the set size');
+  await page.fill('dialog.split-dialog input[type=number]', '2');
+  await page.waitForSelector('dialog.split-dialog .split-count:has-text("3 sets.")');
+  const splitParts = page.locator('dialog.split-dialog .split-part');
+  assert.deepEqual(
+    await splitParts.locator('.split-part-meta').allTextContents(),
+    ['2 questions · example-mixed-step-1-systems-1.json', '2 questions · example-mixed-step-1-systems-2.json', '1 question · example-mixed-step-1-systems-3.json']
+  );
+  assert.match(await splitParts.nth(0).locator('.split-part-title').textContent(), /\(1 of 3\)$/);
+  assert.equal(await page.textContent('dialog.split-dialog .modal-actions .btn-primary'), 'Download 3 files');
+  await a11y('split');
+  log('Split set…: chunks of 2 preview 3 sets (2, 2 and 1 questions)');
+
+  await page.check('dialog.split-dialog input[value=tag]');
+  await page.waitForSelector('dialog.split-dialog .split-count:has-text("14 sets.")');
+  assert.equal(await page.isHidden('dialog.split-dialog .split-size'), true, 'chunk size is hidden when splitting by tag');
+  await page.check('dialog.split-dialog input[value=count]');
+  await page.fill('dialog.split-dialog input[type=number]', '0');
+  await page.waitForSelector('dialog.split-dialog .merge-error:not([hidden])');
+  assert.equal(await splitParts.count(), 0);
+  await page.fill('dialog.split-dialog input[type=number]', '2');
+  await page.waitForSelector('dialog.split-dialog .split-count:has-text("3 sets.")');
+  await page.setViewportSize({ width: 375, height: 800 });
+  assert.equal(
+    await page.evaluate(() => {
+      const d = document.querySelector('dialog.split-dialog');
+      return document.documentElement.scrollWidth <= window.innerWidth && d.getBoundingClientRect().right <= window.innerWidth && d.scrollWidth <= d.clientWidth;
+    }),
+    true,
+    'split dialog fits a 375px screen'
+  );
+  await page.setViewportSize({ width: 1100, height: 900 });
+  log('split by tag previews one set per tag (14); an invalid size shows an error; fits a phone screen');
+
+  const [partDl] = await Promise.all([page.waitForEvent('download'), splitParts.nth(0).locator('button:has-text("Download")').click()]);
+  assert.equal(partDl.suggestedFilename(), 'example-mixed-step-1-systems-1.json');
+  assert.equal(JSON.parse(fs.readFileSync(await partDl.path(), 'utf8')).questions.length, 2);
+  const allNames = [];
+  const onDl = (d) => allNames.push(d.suggestedFilename());
+  page.on('download', onDl);
+  await page.click('dialog.split-dialog .modal-actions .btn-primary');
+  for (let i = 0; i < 40 && allNames.length < 3; i++) await page.waitForTimeout(100);
+  page.off('download', onDl);
+  assert.deepEqual(allNames, ['example-mixed-step-1-systems-1.json', 'example-mixed-step-1-systems-2.json', 'example-mixed-step-1-systems-3.json']);
+  assert.equal(await page.isVisible('dialog.split-dialog[open]'), true, 'the dialog stays open after downloading');
+  await splitParts.nth(2).locator('button:has-text("Play")').click();
+  await page.waitForSelector('#start-title:has-text("(3 of 3)")');
+  assert.match(await page.textContent('#view-start .start-head'), /1 question\b/);
+  log('a part downloads on its own, Download 3 files saves each part, and Play opens a part');
+
   {
     const b = await browser.newContext();
     await b.addInitScript(() => {

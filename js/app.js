@@ -11,6 +11,9 @@ import { renderStart } from './start.js';
 import { startQuiz } from './quiz.js';
 import { renderResults } from './results.js';
 import { openMergeDialog } from './merge.js';
+import { openSplitDialog } from './split.js';
+import { openDedupeDialog } from './dedupe.js';
+import { checkDuplicates } from './setops.js';
 
 const views = {
   library: $('#view-library'),
@@ -25,6 +28,7 @@ const state = {
   key: null,
   url: null, // set when loaded via ?set=
   warnings: [],
+  duplicates: 0, // possible duplicate pairs found when the set loaded
   session: null,
   quiz: null, // active quiz controller
 };
@@ -360,8 +364,13 @@ async function openMerge() {
     recents: store.getRecents().filter((r) => r.hasCopy),
     storageOk: store.storageAvailable(),
     getSetCopy: store.getSetCopy,
-    onPlay: (set) => handleResult(loadSetFromText(JSON.stringify(set)), { sourceLabel: set.title }),
+    onPlay: playDerivedSet,
   });
+}
+
+/** Play a set made in the app (merged, split or de-duplicated): load it like a local file. */
+function playDerivedSet(set) {
+  return handleResult(loadSetFromText(JSON.stringify(set)), { sourceLabel: set.title });
 }
 
 /* ---------- loading ---------- */
@@ -376,7 +385,10 @@ async function handleResult(r, { url = null, sourceLabel = '', resume = false } 
   state.set = r.set;
   state.key = setKey(r.set);
   state.url = url;
-  state.warnings = r.warnings || [];
+  // Possible duplicate questions are reported like the loader's own warnings.
+  const dups = checkDuplicates(r.set);
+  state.warnings = [...(r.warnings || []), ...dups.warnings];
+  state.duplicates = dups.pairs.length;
 
   // Keep the address bar meaningful: ?set=<url> for URL sets, bare page for local ones.
   if (url) history.replaceState(null, '', setHref(url));
@@ -456,6 +468,9 @@ function showStart() {
       toast('Progress discarded');
     },
     onLibrary: backToLibrary,
+    duplicates: state.duplicates,
+    onSplit: () => openSplitDialog({ set: state.set, onPlay: playDerivedSet }),
+    onRemoveDuplicates: () => openDedupeDialog({ set: state.set, onPlay: playDerivedSet }),
   });
   focusHeading(views.start);
 }

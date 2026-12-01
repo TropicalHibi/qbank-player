@@ -35,6 +35,10 @@ On the **Library** page you can load a set in four ways:
 
 To combine several small sets into one, use **Merge sets…** in the Library. Tick two or more bundled sets, recent sets or files from disk, set a title (default "Merged: A + B") and keep **Remove near-duplicates** on to drop questions whose stem is nearly the same and whose correct answer matches. The preview shows the total, any ids renamed to keep them unique, and each duplicate pair side by side; untick a pair to keep both questions. Then **Play now** or **Download JSON**. The original sets are not changed.
 
+When a set loads, it is checked for near-duplicate questions (same correct answer, nearly the same stem). Each pair is listed with the other load warnings, like `Possible duplicates: q4 and q17 (91% similar).`, and **Remove duplicates…** previews a copy without the second question of each pair (untick a pair to keep both), to **Play now** or **Download JSON**. Sets of more than 2,000 questions skip the check so loading stays fast, and say so.
+
+To break a big set into smaller ones, use **Split set…** on the start screen: split **into chunks of N questions** (default 20) or **by tag**. The preview lists each new set and its question count; **Download N files** saves each as `<title>-<part>.json`, and each set also has its own **Download** and **Play** buttons (handy if your browser only allows one download at a time). The original set is not changed.
+
 After a set loads you pick the mode, timer, shuffling, whether to ask for confidence, a tag filter (or **Missed last session**) and how many questions to use, then start.
 
 ### Keyboard shortcuts
@@ -170,6 +174,8 @@ index.html, create.html   pages
 css/styles.css            all styles (light/dark tokens)
 js/app.js                 index.html entry: routing, state, library view
 js/merge.js               Library "Merge sets…" dialog (picker, preview, play/download)
+js/split.js               start screen "Split set…" dialog (by tag or chunk size, preview, download/play)
+js/dedupe.js              "Remove duplicates…" dialog for duplicate warnings on load
 js/setops.js              merge, split and near-duplicate detection (no DOM)
 js/start.js, quiz.js, results.js   views
 js/render.js, dom.js      shared rendering and DOM helpers (modal, lightbox, clipboard)
