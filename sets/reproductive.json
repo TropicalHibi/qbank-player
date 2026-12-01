@@ -21,7 +21,7 @@
         },
         {
           "text": "5α-reductase deficiency",
-          "explanation": "5α-reductase deficiency gives ambiguous or female-appearing genitalia at birth that virilize at puberty (testosterone rises). Androgen receptors work, so pubic hair is normal and breasts do not develop."
+          "explanation": "5α-reductase deficiency gives ambiguous or female-appearing genitalia at birth that virilize at puberty (testosterone rises). Androgen receptors work, so the pubertal testosterone rise virilizes the body and the breasts do not develop."
         },
         {
           "text": "Defective androgen receptor",
@@ -2540,8 +2540,8 @@
           "explanation": "Correct. Trastuzumab cardiotoxicity results from blocking HER2 signaling in cardiomyocytes. Unlike anthracycline toxicity, it is not dose-dependent and usually improves when the drug is withheld."
         },
         {
-          "text": "It is caused by free radical formation chelated by iron",
-          "explanation": "Free radical damage (prevented by dexrazoxane) is the mechanism of anthracycline toxicity."
+          "text": "It is caused by iron-dependent free radical formation",
+          "explanation": "Iron-dependent free radical damage (reduced by the iron chelator dexrazoxane) is the mechanism of anthracycline toxicity."
         }
       ],
       "answer": 3,
@@ -2575,7 +2575,7 @@
         },
         {
           "text": "The drug acts as an estrogen antagonist in the endometrium",
-          "explanation": "Raloxifene is an antagonist in both breast and endometrium, so it doesn't raise endometrial cancer risk, but it isn't standard for premenopausal breast cancer."
+          "explanation": "Raloxifene is an antagonist in both breast and endometrium, so it doesn't thicken the endometrium. It is used for osteoporosis and to prevent breast cancer, not to treat it."
         }
       ],
       "answer": 1,
