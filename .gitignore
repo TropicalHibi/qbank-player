@@ -2,3 +2,6 @@ tests/smoke-failure.png
 node_modules/
 .DS_Store
 .playwright-mcp/
+tests/smoke-failure.png
+tests/smoke-trace.zip
+tests/smoke.log
