@@ -1,3 +1,4 @@
 tests/smoke-failure.png
 node_modules/
 .DS_Store
+.playwright-mcp/
