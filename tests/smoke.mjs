@@ -706,7 +706,9 @@ try {
   /* ---------- paste: repaired + broken ---------- */
   await page.goto(site);
   const setText = fs.readFileSync(path.join(root, 'sets/example.json'), 'utf8');
-  const sloppy = 'Here you go!\n```json\n' + setText.replace(/"source": ("[^"]*")\n/, '"source": $1,\n') + '\n```\nEnjoy.';
+  // A title of its own, so this local copy doesn't take over the bundled set's Recent entry (same key otherwise).
+  const pasted = setText.replace('"title": "Example: Mixed Step 1 Systems"', '"title": "Pasted example"');
+  const sloppy = 'Here you go!\n```json\n' + pasted.replace(/"source": ("[^"]*")\n/, '"source": $1,\n') + '\n```\nEnjoy.';
   await page.fill('#paste-input', sloppy);
   await page.click('#paste-form button[type=submit]');
   await page.waitForSelector('#start-title');
@@ -998,9 +1000,11 @@ try {
     await page.waitForSelector('dialog.folder-dialog', { state: 'detached' });
     await folder.locator('.set-item:has-text("Smoke built set")').waitFor();
     assert.match(await page.textContent(`${builtRecent} .set-meta`), /in Smoke folder/);
+    assert.equal(await page.locator('#recent-list .set-item:has-text("Example: Mixed")').count(), 1, 'the bundled example is in Recent');
     assert.equal(await page.locator('#recent-list .set-item:has-text("Example: Mixed") .move-btn').count(), 0, 'premade sets stay in Premade sets');
     await a11y('library-folders');
     await folder.locator('summary').click();
+    await page.waitForFunction(() => (JSON.parse(localStorage.getItem('qbp:prefs') || '{}').collapsedFolders || []).length > 0);
     await page.reload();
     await page.waitForSelector('#bundled-list a.set-title');
     assert.equal(await folder.evaluate((d) => d.open), false, 'collapsed state remembered');
@@ -1020,7 +1024,7 @@ try {
     await a11y('folder-delete');
     await page.click('dialog[open] button:has-text("Delete folder")');
     await page.waitForSelector('dialog[open]', { state: 'detached' });
-    assert.equal(await renamed.count(), 0);
+    await renamed.waitFor({ state: 'detached', timeout: 5000 });
     assert.doesNotMatch(await page.textContent(`${builtRecent} .set-meta`), /in Smoke/, 'the set is kept, unfiled');
     log('folders: Rename… renames; Delete… asks first and keeps the set in Recent');
   }
@@ -1074,7 +1078,8 @@ try {
     const before = await size();
     assert.equal(before.attr, '100');
     assert.equal(await page.getAttribute('#text-size', 'aria-label'), 'Text size 100%');
-    for (let i = 0; i < 4; i++) await page.click('#text-larger'); // one more than needed: stays at 140
+    for (let i = 0; i < 3; i++) await page.click('#text-larger');
+    await page.click('#text-larger', { force: true }); // one more than needed (aria-disabled now): stays at 140
     assert.equal(await page.getAttribute('#text-size', 'aria-label'), 'Text size 140%');
     assert.equal(await page.getAttribute('#text-larger', 'aria-disabled'), 'true');
     await page.waitForSelector('#text-size-status:has-text("Text size 140%")');
