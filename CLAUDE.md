@@ -47,6 +47,15 @@ node tests/smoke.mjs
 - Don't re-commit `docs/screenshots/` unless the UI change affects what the README shows. To refresh them, run `node tests/smoke.mjs --screenshots`.
 - One issue per PR. The PR body includes `Closes #N`.
 
+## Browser testing
+
+`.mcp.json` gives Claude Code sessions Playwright MCP browser tools (`playwright`). They load only in sessions started after `.mcp.json` is on the branch the session starts from. Use them for interactive checks of UI changes: serve the site with `python3 -m http.server 8000` and open http://localhost:8000/. They don't replace `tests/smoke.mjs`, which stays the required automated check.
+
+- `.mcp.json` runs `scripts/playwright-mcp.sh`, not `npx @playwright/mcp` directly. In cloud sessions the proxy blocks Playwright's browser CDN (`cdn.playwright.dev`), and the preinstalled Chromium (`$PLAYWRIGHT_BROWSERS_PATH/chromium-*`, currently `/opt/pw-browsers`) can be an older build than the one `@playwright/mcp` expects, so the script passes the newest preinstalled Chromium with `--executable-path`. With no preinstalled Chromium (under `$PLAYWRIGHT_BROWSERS_PATH`, or `~/.cache/ms-playwright`) it starts the server without it, and Playwright uses or downloads its own browser.
+- `@playwright/mcp` is pinned (`MCP_VERSION` in the script). To bump it, change `MCP_VERSION`, start the script from a cloud session and check that a navigate to the local server works, then note the new version in the PR.
+- Don't run the MCP package's browser installer in a cloud session: the download is blocked, and the installer removes browsers it thinks are unused unless given `--no-remove`, which can break `tests/smoke.mjs`.
+- The server writes snapshots to `.playwright-mcp/` (gitignored).
+
 ## Module map
 
 DOM-free (also run under Node and are unit-tested): `util.js`, `validate.js`, `loader.js`, `session.js`, `prompt.js`, `setops.js`, `backup.js`, `labs.js`, `calc.js`, `builder.js`, `folders.js`.
@@ -83,4 +92,5 @@ DOM-free (also run under Node and are unit-tested): `util.js`, `validate.js`, `l
 Other files:
 - `schema.json`: JSON Schema draft 2020-12 for sets.
 - `sets/index.json`: manifest of bundled sets (`[{file, title, count}]`).
+- `.mcp.json`, `scripts/playwright-mcp.sh`: Playwright MCP server for Claude Code sessions (see Browser testing).
 - `tests/`: `validate.test.mjs` (unit tests plus validation of every set), `setops.test.mjs` (set operations unit tests), `backup.test.mjs` (backup format and merge unit tests), `textsize.test.mjs` (runs `theme-init.js` in a sandbox to test the text size control), `labs.test.mjs` (lab data and search), `calc.test.mjs` (calculator logic), `builder.test.mjs` (manual builder model), `folders.test.mjs` (set folders and the Recent limit) and `smoke.mjs` (Playwright end-to-end run with axe-core accessibility scans).

@@ -249,6 +249,8 @@ tests/calc.test.mjs       calculator logic unit tests (no deps)
 tests/builder.test.mjs    manual builder model unit tests (no deps)
 tests/folders.test.mjs    set folders unit tests (no deps)
 tests/smoke.mjs           Playwright end-to-end smoke test + axe-core accessibility scans (local only)
+.mcp.json                 Playwright MCP browser tools for Claude Code sessions
+scripts/playwright-mcp.sh launcher for it (pinned version, preinstalled Chromium)
 ```
 
 ```bash
@@ -261,6 +263,8 @@ node tests/smoke.mjs --screenshots
 ```
 
 The second command needs Playwright and Chromium available. It also scans each view in light and dark themes with axe-core and fails on serious or critical accessibility violations. axe-core is a devDependency injected by the test; the site never loads it. It serves the site under `/qbank-player/` to mimic GitHub Pages; with `--screenshots` it also refreshes the images in `docs/screenshots/`.
+
+`tests/smoke.mjs` is the required automated check. For interactive checks of a UI change, `.mcp.json` gives Claude Code sessions (started after it is on the branch) Playwright MCP browser tools: serve the site with `python3 -m http.server 8000` and open http://localhost:8000/. `.mcp.json` runs `scripts/playwright-mcp.sh`, which pins `@playwright/mcp` and uses a preinstalled Chromium when there is one (cloud sessions can't download Playwright's browser); see "Browser testing" in `CLAUDE.md`.
 
 ### Deployment
 
