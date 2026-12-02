@@ -12,14 +12,14 @@ const kept = { state: initialState() };
 
 // [label, calc key, accessible name, extra class]. Keys whose label is readable text keep it
 // as their name (so voice control can say "click MR") and get a tooltip instead.
-const TIPS = { MC: 'Memory clear', MR: 'Memory recall', 'M+': 'Add to memory', C: 'Clear (Delete)', '%': 'Percent' };
+const TIPS = { MC: 'Memory clear', MR: 'Memory recall', 'M+': 'Add to memory', C: 'Clear (Delete)', 'x²': 'Square', '%': 'Percent' };
 const KEYS = [
   ['MC', 'MC', null, 'calc-mem'],
   ['MR', 'MR', null, 'calc-mem'],
   ['M+', 'M+', null, 'calc-mem'],
   ['C', 'C', null, 'calc-fn'],
   ['√', 'sqrt', 'Square root', 'calc-fn'],
-  ['x²', 'sq', 'x squared', 'calc-fn'],
+  ['x²', 'sq', null, 'calc-fn'],
   ['%', '%', null, 'calc-fn'],
   ['⌫', 'back', 'Backspace', 'calc-fn'],
   ['7', '7'],
