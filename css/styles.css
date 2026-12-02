@@ -2349,7 +2349,9 @@ dialog {
     font-size: 1.4rem;
   }
   .gen-grid {
-    grid-template-columns: 1fr;
+    /* minmax(0, …): a plain 1fr track grows to the form's min-content (a text input's intrinsic
+       width at large text sizes) and scrolls the page sideways on a phone. */
+    grid-template-columns: minmax(0, 1fr);
   }
   .gen-grid .preview textarea {
     min-height: 320px;
