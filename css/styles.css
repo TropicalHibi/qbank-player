@@ -397,6 +397,12 @@ img {
   gap: 0.5rem;
   align-items: center;
 }
+/* A button alone on its line may still be wider than the row (narrow screen, large text,
+   a wide system font): let its label wrap instead of scrolling the page sideways. */
+.btn-row .btn {
+  white-space: normal;
+  text-align: center;
+}
 .file-btn:focus-within {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
