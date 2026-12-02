@@ -1,5 +1,7 @@
-// Browser smoke test (local only; needs Playwright + Chromium).
+// Browser smoke test (runs in CI and locally; needs `npm install` and Playwright's Chromium).
 //   node tests/smoke.mjs [--screenshots]
+// SMOKE_TRACE=1 records a Playwright trace of the main page, kept as tests/smoke-trace.zip
+// only when the run fails (CI sets it). On failure tests/smoke-failure.png is also written.
 // Serves the repo under /qbank-player/ (like GitHub Pages) with a tiny static server.
 
 import http from 'node:http';
@@ -43,6 +45,9 @@ const site = origin + BASE;
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1100, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1, acceptDownloads: true });
 await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
+const TRACE = !!process.env.SMOKE_TRACE;
+const testsDir = path.dirname(fileURLToPath(import.meta.url));
+if (TRACE) await context.tracing.start({ screenshots: true, snapshots: true });
 const page = await context.newPage();
 const problems = [];
 page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
@@ -1480,7 +1485,8 @@ try {
 } catch (e) {
   console.error('\nSmoke test FAILED:', e.message);
   if (problems.length) console.error('Page problems:\n' + problems.join('\n'));
-  await page.screenshot({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), 'smoke-failure.png') }).catch(() => {});
+  await page.screenshot({ path: path.join(testsDir, 'smoke-failure.png') }).catch(() => {});
+  if (TRACE) await context.tracing.stop({ path: path.join(testsDir, 'smoke-trace.zip') }).catch(() => {});
   process.exitCode = 1;
 } finally {
   await browser.close();

@@ -23,3 +23,32 @@ jobs:
       - run: node tests/calc.test.mjs
       - run: node tests/builder.test.mjs
       - run: node tests/folders.test.mjs
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run smoke test
+        # bash with pipefail so tee doesn't hide a failing exit code.
+        shell: bash
+        env:
+          SMOKE_TRACE: '1'
+        run: node tests/smoke.mjs 2>&1 | tee tests/smoke.log
+      - name: Upload smoke test output
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-output
+          path: |
+            tests/smoke.log
+            tests/smoke-failure.png
+            tests/smoke-trace.zip
+          if-no-files-found: ignore
+          retention-days: 14

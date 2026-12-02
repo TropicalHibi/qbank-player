@@ -8,7 +8,7 @@ A static, vanilla-JS web app that plays board-style (USMLE Step 1 / COMLEX Level
 
 ## Hard rules
 
-- **No frameworks, bundlers, CDNs, runtime npm dependencies, or build step.** Use plain HTML, CSS and ES modules. `package.json` exists only so Node treats `.js` as ESM, to hold script aliases, and to hold dev-only test tools (currently `axe-core` for the smoke test). The site never loads anything from `node_modules/`.
+- **No frameworks, bundlers, CDNs, runtime npm dependencies, or build step.** Use plain HTML, CSS and ES modules. `package.json` exists only so Node treats `.js` as ESM, to hold script aliases, and to hold dev-only test tools (currently `playwright`, pinned to match the preinstalled Chromium in cloud sessions, and `axe-core`, both for the smoke test). The site never loads anything from `node_modules/`.
 - **Relative paths only** (`./`, `css/…`, `js/…`, `sets/…`), never a leading `/`, because the site is served under `/qbank-player/`.
 - Serve the site over HTTP (`python3 -m http.server 8000`). ES modules don't load from `file://`.
 - No external requests, analytics or trackers. The site must work offline once loaded.
@@ -40,7 +40,7 @@ npm test
 node tests/smoke.mjs
 ```
 
-- `validate.test.mjs`, `setops.test.mjs`, `backup.test.mjs`, `textsize.test.mjs`, `labs.test.mjs`, `calc.test.mjs`, `builder.test.mjs` and `folders.test.mjs` have no dependencies and run in CI (`npm test` runs all of them; a new unit-test file must also be added to both workflows and the `test` script). `smoke.mjs` is local only: it needs Playwright and Chromium plus `npm install` once (for the `axe-core` devDependency), and it serves the site under `/qbank-player/`.
+- `validate.test.mjs`, `setops.test.mjs`, `backup.test.mjs`, `textsize.test.mjs`, `labs.test.mjs`, `calc.test.mjs`, `builder.test.mjs` and `folders.test.mjs` have no dependencies and run in CI (`npm test` runs all of them; a new unit-test file must also be added to both workflows and the `test` script). `smoke.mjs` runs in CI too, as the `smoke` job in `test.yml` (`npm ci`, `npx playwright install --with-deps chromium`, then `node tests/smoke.mjs` with `SMOKE_TRACE=1`). Locally it needs `npm install` once (for the `playwright` and `axe-core` devDependencies) and Playwright's Chromium (preinstalled in cloud sessions; elsewhere `npx playwright install chromium`). It serves the site under `/qbank-player/`. When it fails it writes `tests/smoke-failure.png` and, with `SMOKE_TRACE=1`, `tests/smoke-trace.zip` (open with `npx playwright show-trace`); in CI these and the console log are uploaded as the `smoke-output` artifact.
 - `smoke.mjs` runs an axe-core accessibility scan (`a11y(view)`) on every main view, the modal and the lightbox, in light and dark themes. `serious` and `critical` violations fail the run; `moderate` ones are printed as warnings. Call `a11y()` on any new view or dialog you add. Don't add to `A11Y_ALLOW` to get a PR green; fix the issue, or allowlist it only with a linked issue.
 - Add tests for new behavior: unit tests for the DOM-free modules, smoke-test steps for UI flows.
 - Adding a set means putting the file in `sets/` and adding a matching entry (same `title` and `count`) to `sets/index.json`. The tests check both.
@@ -93,4 +93,4 @@ Other files:
 - `schema.json`: JSON Schema draft 2020-12 for sets.
 - `sets/index.json`: manifest of bundled sets (`[{file, title, count}]`).
 - `.mcp.json`, `scripts/playwright-mcp.sh`: Playwright MCP server for Claude Code sessions (see Browser testing).
-- `tests/`: `validate.test.mjs` (unit tests plus validation of every set), `setops.test.mjs` (set operations unit tests), `backup.test.mjs` (backup format and merge unit tests), `textsize.test.mjs` (runs `theme-init.js` in a sandbox to test the text size control), `labs.test.mjs` (lab data and search), `calc.test.mjs` (calculator logic), `builder.test.mjs` (manual builder model), `folders.test.mjs` (set folders and the Recent limit) and `smoke.mjs` (Playwright end-to-end run with axe-core accessibility scans).
+- `tests/`: `validate.test.mjs` (unit tests plus validation of every set), `setops.test.mjs` (set operations unit tests), `backup.test.mjs` (backup format and merge unit tests), `textsize.test.mjs` (runs `theme-init.js` in a sandbox to test the text size control), `labs.test.mjs` (lab data and search), `calc.test.mjs` (calculator logic), `builder.test.mjs` (manual builder model), `folders.test.mjs` (set folders and the Recent limit) and `smoke.mjs` (Playwright end-to-end run with axe-core accessibility scans; CI's `smoke` job).
