@@ -41,7 +41,7 @@
     },
     {
       "id": "neuro-002",
-      "stem": "A newborn boy has a single central maxillary incisor, closely spaced eyes, a flat nasal bridge and a midline cleft lip. MRI of the brain shows a single large ventricle and no separation of the cerebral hemispheres. Karyotype is 46,XY.\n\nA mutation affecting which of the following signaling pathways is the most likely cause?",
+      "stem": "A newborn boy has a single central maxillary incisor, closely spaced eyes, a flat nasal bridge and a midline cleft lip. MRI of the brain shows a single large ventricle and no separation of the cerebral hemispheres. Karyotype is 46,XY.\n\nA mutation in which of the following genes is the most likely cause?",
       "options": [
         {
           "text": "PAX3",
@@ -746,7 +746,7 @@
         }
       ],
       "answer": 0,
-      "explanation": "**Amyotrophic lateral sclerosis** combines upper motor neuron signs (spasticity, hyperreflexia, Babinski) with lower motor neuron signs (atrophy, fasciculations) and spares sensation, eye movements and sphincters. About 10% of cases are familial (SOD1, C9orf72). **Riluzole** (reduces glutamate release) modestly prolongs survival.",
+      "explanation": "**Amyotrophic lateral sclerosis** combines upper motor neuron signs (spasticity, hyperreflexia, Babinski) with lower motor neuron signs (atrophy, fasciculations) and spares sensation, eye movements and sphincters. About 10% of cases are familial; a C9orf72 repeat expansion is now the most common familial cause, and SOD1 mutations are the classic one. **Riluzole** (reduces glutamate release) modestly prolongs survival.",
       "discriminator": "UMN + LMN signs with normal sensation = ALS (SOD1 in familial cases); LMN-only weakness in infancy = SMA (SMN1).",
       "tags": [
         "neurology",
@@ -942,7 +942,7 @@
       "options": [
         {
           "text": "Horizontal eye movements",
-          "explanation": "Horizontal gaze depends on the abducens nuclei and paramedian pontine reticular formation, which are usually damaged in a pontine infarct of this kind."
+          "explanation": "Horizontal gaze depends on the abducens nuclei and paramedian pontine reticular formation in the pontine tegmentum, and the abducens fascicles cross the ventral pons. Basilar infarcts of this kind usually involve these, so horizontal gaze is typically lost."
         },
         {
           "text": "Facial expression",
@@ -1560,7 +1560,7 @@
         },
         {
           "text": "Start levodopa-carbidopa",
-          "explanation": "Levodopa treats Parkinson disease, which causes rest tremor, rigidity and slowness of the arms as well as the legs. A trial may be considered, but the CSF tap test comes first here."
+          "explanation": "Levodopa treats Parkinson disease, which causes rest tremor, rigidity and slowness of the arms as well as the legs. His arms are normal, and early incontinence with ventriculomegaly points to normal pressure hydrocephalus rather than parkinsonism."
         },
         {
           "text": "Electroencephalography",
@@ -2391,7 +2391,7 @@
         },
         {
           "text": "Primordial germ cells",
-          "explanation": "Germinomas also occur in the suprasellar region of children and can cause diabetes insipidus, but they are solid and not calcified, and are very sensitive to radiation."
+          "explanation": "Germinomas also occur in the suprasellar region of children and can cause diabetes insipidus, but they are usually solid and rarely calcified, and are very sensitive to radiation."
         }
       ],
       "answer": 3,
@@ -2851,7 +2851,7 @@
         },
         {
           "text": "Whole-brain radiation",
-          "explanation": "Radiation is used for primary CNS lymphoma, which is usually a single periventricular lesion with EBV DNA in the CSF."
+          "explanation": "Radiation has a role in primary CNS lymphoma (now treated mainly with high-dose methotrexate), which is usually a single periventricular lesion with EBV DNA in the CSF. It is not treatment for toxoplasmosis."
         },
         {
           "text": "Intravenous amphotericin B",
@@ -2899,7 +2899,7 @@
         }
       ],
       "answer": 4,
-      "explanation": "Lesions behind the optic chiasm cause **contralateral homonymous** defects. **Macular sparing** points to the occipital cortex (PCA infarct), since the occipital pole, where central vision is represented, receives dual blood supply. Embolism from atrial fibrillation commonly lodges in the posterior circulation.",
+      "explanation": "Lesions behind the optic chiasm cause **contralateral homonymous** defects. **Macular sparing** points to the occipital cortex (PCA infarct), since the occipital pole, where central vision is represented, receives dual blood supply. Emboli from atrial fibrillation can travel up the vertebrobasilar system and lodge in the PCA.",
       "discriminator": "Homonymous hemianopia with macular sparing and no other deficits = contralateral PCA (occipital lobe).",
       "tags": [
         "neurology",

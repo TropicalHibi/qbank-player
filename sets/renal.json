@@ -25,7 +25,7 @@
         },
         {
           "text": "Left-sided congenital diaphragmatic hernia",
-          "explanation": "A diaphragmatic hernia also causes lung hypoplasia, but by compression from abdominal contents, and it is usually associated with polyhydramnios rather than oligohydramnios. It would not explain the absent kidneys."
+          "explanation": "A diaphragmatic hernia also causes lung hypoplasia, but by compression from abdominal contents, and it is often associated with polyhydramnios rather than oligohydramnios. It would not explain the absent kidneys."
         }
       ],
       "answer": 1,
@@ -145,7 +145,7 @@
     },
     {
       "id": "ren-005",
-      "stem": "A 46-year-old woman has right flank pain and a low-grade fever 2 days after an abdominal hysterectomy for symptomatic uterine fibroids. During the operation there was brisk bleeding that required several clamps and ligatures placed lateral to the cervix. Her serum creatinine has risen slightly. Ultrasound shows right hydronephrosis with a dilated ureter down to the level of the cervix.\n\nThe injured structure normally has which of the following anatomic relationships?",
+      "stem": "A 46-year-old woman has right flank pain and a low-grade fever 2 days after an abdominal hysterectomy for symptomatic uterine fibroids. During the operation there was brisk bleeding that required several clamps and ligatures placed lateral to the cervix. Her serum creatinine has risen slightly. CT shows right hydronephrosis with a dilated ureter down to the level of the cervix.\n\nThe injured structure normally has which of the following anatomic relationships?",
       "options": [
         {
           "text": "It passes beneath the uterine artery about 2 cm lateral to the cervix",
@@ -1199,7 +1199,7 @@
       "options": [
         {
           "text": "Acute respiratory acidosis",
-          "explanation": "In acute respiratory acidosis, bicarbonate rises only about 1 mEq/L per 10 mm Hg rise in PaCO2 (to about 26 here), and pH would be about 7.24."
+          "explanation": "In acute respiratory acidosis, bicarbonate rises only about 1 mEq/L per 10 mm Hg rise in PaCO2 (to about 26 here), and pH would be about 7.26."
         },
         {
           "text": "Chronic respiratory acidosis with appropriate renal compensation",
@@ -1755,7 +1755,7 @@
     },
     {
       "id": "ren-051",
-      "stem": "An 8-year-old boy has dark, cola-colored urine and swelling around his eyes. Three weeks ago he had crusted sores on his legs that were not treated. Blood pressure is 148/94 mm Hg. Urinalysis shows red cell casts and 1+ protein. Serum C3 is low and C4 is normal. Anti-streptolysin O is normal, but anti-DNase B antibodies are elevated.\n\nWhich of the following is most likely to be seen on electron microscopy of a kidney biopsy?",
+      "stem": "An 8-year-old boy has dark, cola-colored urine and swelling around his eyes. Four weeks ago he had crusted sores on his legs that were not treated. Blood pressure is 148/94 mm Hg. Urinalysis shows red cell casts and 1+ protein. Serum C3 is low and C4 is normal. Anti-streptolysin O is normal, but anti-DNase B antibodies are elevated.\n\nWhich of the following is most likely to be seen on electron microscopy of a kidney biopsy?",
       "options": [
         {
           "text": "Effacement of podocyte foot processes with no deposits",
@@ -2514,7 +2514,7 @@
         }
       ],
       "answer": 1,
-      "explanation": "**Retroperitoneal fibrosis** is a cause of postrenal acute kidney injury from bilateral ureteral obstruction. Medial deviation of the ureters on imaging is characteristic. IgG4-related disease responds well to corticosteroids; ureteral stents or nephrostomy tubes relieve the obstruction.",
+      "explanation": "**Retroperitoneal fibrosis** causes postrenal kidney injury from bilateral ureteral obstruction, usually developing over weeks to months. Medial deviation of the ureters on imaging is characteristic. IgG4-related disease responds well to corticosteroids; ureteral stents or nephrostomy tubes relieve the obstruction.",
       "discriminator": "Periaortic fibrous rind + medially deviated ureters + bilateral hydronephrosis = retroperitoneal fibrosis (often IgG4-related).",
       "tags": [
         "renal",
@@ -2879,7 +2879,7 @@
       "options": [
         {
           "text": "Staphylococcus saprophyticus",
-          "explanation": "Correct. This coagulase-negative staphylococcus is the second most common cause of cystitis in young, sexually active women. Novobiocin resistance separates it from S. epidermidis, and gram-positive organisms do not reduce nitrate to nitrite."
+          "explanation": "Correct. This coagulase-negative staphylococcus is the second most common cause of cystitis in young, sexually active women. Novobiocin resistance separates it from S. epidermidis, and, like enterococci, it usually does not reduce nitrate to nitrite."
         },
         {
           "text": "Staphylococcus epidermidis",
@@ -2899,7 +2899,7 @@
         }
       ],
       "answer": 0,
-      "explanation": "**Cystitis** in young women is caused mostly by E. coli, followed by Staphylococcus saprophyticus, with Proteus, Klebsiella and Enterococcus less often. A negative nitrite test does not rule out infection, because gram-positive organisms do not make nitrite. Uncomplicated cystitis is treated with short courses of nitrofurantoin, TMP-SMX or fosfomycin.",
+      "explanation": "**Cystitis** in young women is caused mostly by E. coli, followed by Staphylococcus saprophyticus, with Proteus, Klebsiella and Enterococcus less often. A negative nitrite test does not rule out infection, because many gram-positive organisms (S. saprophyticus, enterococci) do not make nitrite. Uncomplicated cystitis is treated with short courses of nitrofurantoin, TMP-SMX or fosfomycin.",
       "discriminator": "Cystitis with gram-positive, coagulase-negative cocci: novobiocin-resistant = S. saprophyticus; novobiocin-sensitive = S. epidermidis.",
       "tags": [
         "renal",
@@ -3303,7 +3303,7 @@
         },
         {
           "text": "Bumetanide",
-          "explanation": "Bumetanide is also a sulfonamide loop diuretic, as is torsemide."
+          "explanation": "Bumetanide is also a sulfonamide loop diuretic. Torsemide is a sulfonylurea, which also carries a sulfonyl group; ethacrynic acid is the only loop diuretic without one."
         },
         {
           "text": "Ethacrynic acid",

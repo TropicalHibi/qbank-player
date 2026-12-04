@@ -156,8 +156,8 @@
           "explanation": "Oral absorption of thiamine is poor in heavy drinkers and too slow for an acute neurologic emergency. Wernicke encephalopathy needs high-dose parenteral thiamine now."
         },
         {
-          "text": "Intravenous thiamine, followed by intravenous dextrose",
-          "explanation": "Correct. He has Wernicke encephalopathy (confusion, ophthalmoplegia, ataxia). Thiamine is given first, or at the latest together with glucose, because a glucose load without thiamine can precipitate or worsen the encephalopathy."
+          "text": "Intravenous thiamine, followed immediately by intravenous dextrose",
+          "explanation": "Correct. He has Wernicke encephalopathy (confusion, ophthalmoplegia, ataxia). Thiamine is given first, or at the latest together with glucose, because a glucose load without thiamine can precipitate or worsen the encephalopathy. Glucose should not be withheld in a hypoglycemic patient; it follows the thiamine without delay."
         },
         {
           "text": "Intravenous pyridoxine",
@@ -480,7 +480,7 @@
         },
         {
           "text": "Adenosylcobalamin",
-          "explanation": "Adenosylcobalamin (B12) is the cofactor for methylmalonyl-CoA mutase. Its loss causes methylmalonic acidemia, which acts downstream of isoleucine and valine catabolism."
+          "explanation": "Adenosylcobalamin (B12) is the cofactor for methylmalonyl-CoA mutase. Its loss causes methylmalonic acidemia. The enzyme acts further downstream in isoleucine and valine catabolism."
         }
       ],
       "answer": 3,
@@ -590,7 +590,7 @@
         }
       ],
       "answer": 2,
-      "explanation": "Sphingolipidoses are lysosomal storage diseases, all autosomal recessive except Fabry and Hunter (X-linked). **Tay-Sachs** and Niemann-Pick type A are both common in Ashkenazi Jewish populations and both cause a cherry-red spot; the spleen distinguishes them (Tay-Sachs has no hepatosplenomegaly). Carrier screening is offered to high-risk populations.",
+      "explanation": "Sphingolipidoses are lysosomal storage diseases. Lysosomal storage diseases are autosomal recessive except Fabry disease and Hunter syndrome (X-linked). **Tay-Sachs** and Niemann-Pick type A are both common in Ashkenazi Jewish populations and both cause a cherry-red spot; the spleen distinguishes them (Tay-Sachs has no hepatosplenomegaly). Carrier screening is offered to high-risk populations.",
       "discriminator": "Cherry-red spot without hepatosplenomegaly = Tay-Sachs (hexosaminidase A, GM2); cherry-red spot with hepatosplenomegaly = Niemann-Pick (sphingomyelinase).",
       "tags": [
         "biochemistry",
@@ -636,7 +636,7 @@
     },
     {
       "id": "bio-019",
-      "stem": "A 23-year-old bodybuilder is evaluated for hair loss, a scaly red rash around his eyes, nose and mouth, and tingling in his hands. For the past 6 months he has eaten a dozen raw egg whites every day as a protein supplement. Urine organic acid analysis shows increased 3-hydroxyisovaleric acid and lactate.\n\nWhich of the following enzymes is most directly impaired?",
+      "stem": "A 23-year-old bodybuilder is evaluated for hair loss, a scaly red rash around his eyes, nose and mouth, and tingling in his hands. For the past 6 months he has eaten a dozen raw egg whites every day as a protein supplement. Urine organic acid analysis shows increased 3-hydroxyisovaleric acid and lactate.\n\nWhich of the following enzymes is most likely also impaired?",
       "options": [
         {
           "text": "Pyruvate dehydrogenase",
@@ -652,7 +652,7 @@
         },
         {
           "text": "Pyruvate carboxylase",
-          "explanation": "Correct. Avidin in raw egg white binds biotin and prevents its absorption. Biotin is the cofactor for the carboxylases: pyruvate carboxylase (pyruvate to oxaloacetate), acetyl-CoA carboxylase and propionyl-CoA carboxylase, and 3-methylcrotonyl-CoA carboxylase in leucine catabolism."
+          "explanation": "Correct. Avidin in raw egg white binds biotin and prevents its absorption. Biotin is the cofactor for the carboxylases: pyruvate carboxylase (pyruvate to oxaloacetate), acetyl-CoA carboxylase and propionyl-CoA carboxylase, and 3-methylcrotonyl-CoA carboxylase in leucine catabolism. Failure of 3-methylcrotonyl-CoA carboxylase explains the 3-hydroxyisovaleric acid, and failure of pyruvate carboxylase explains the lactate."
         },
         {
           "text": "Alanine aminotransferase",
@@ -1268,7 +1268,7 @@
     },
     {
       "id": "bio-037",
-      "stem": "A 16-year-old boy is brought to the emergency department with acute leg swelling, and ultrasound shows a deep vein thrombosis. He is tall and thin with long limbs and fingers, mild intellectual disability and pectus excavatum. He had surgery last year for lenses that had dislocated downward and inward. Serum homocysteine and methionine are both markedly elevated.\n\nDeficiency of which of the following enzymes is most likely?",
+      "stem": "A 16-year-old boy is brought to the emergency department with acute leg swelling, and ultrasound shows a deep vein thrombosis. He is tall and thin with long limbs and fingers, mild intellectual disability and pectus excavatum. He had surgery last year for lenses that had dislocated downward and inward. Serum homocysteine and methionine are both markedly elevated.\n\nA defect in which of the following proteins is most likely?",
       "options": [
         {
           "text": "Methionine synthase",
@@ -1284,7 +1284,7 @@
         },
         {
           "text": "Fibrillin-1",
-          "explanation": "Fibrillin-1 is not an enzyme, and its defect (Marfan syndrome) causes upward and outward lens dislocation, normal intelligence and normal homocysteine."
+          "explanation": "Fibrillin-1 defects (Marfan syndrome) cause upward and outward lens dislocation with normal intelligence and normal homocysteine, and thrombosis is not a feature."
         },
         {
           "text": "Cystathionine beta-synthase",
@@ -2705,7 +2705,7 @@
     },
     {
       "id": "bio-078",
-      "stem": "A healthy couple is referred after three first-trimester miscarriages and the birth of a child with intellectual disability and congenital heart disease. The child's chromosomal microarray showed a duplication of distal 11q and a deletion of distal 22q. Both parents' chromosomal microarrays are reported as normal.\n\nWhich of the following abnormalities could one of the parents still carry that microarray would not detect?",
+      "stem": "A healthy couple is referred after three first-trimester miscarriages and the birth of a child with intellectual disability and congenital heart disease. The child's chromosomal microarray showed extra copies of distal 11q and of proximal 22q. Both parents' chromosomal microarrays are reported as normal.\n\nWhich of the following abnormalities could one of the parents still carry that microarray would not detect?",
       "options": [
         {
           "text": "A 3-megabase deletion of 22q11.2",
@@ -2713,7 +2713,7 @@
         },
         {
           "text": "A balanced reciprocal translocation",
-          "explanation": "Correct. Chromosomal microarray detects gains and losses of DNA (copy number), but a balanced translocation changes only the arrangement of chromosomes, not the amount of DNA. A balanced 11;22 carrier is healthy but can produce unbalanced gametes, causing miscarriages and affected children. A karyotype or FISH detects it."
+          "explanation": "Correct. Chromosomal microarray detects gains and losses of DNA (copy number), but a balanced translocation changes only the arrangement of chromosomes, not the amount of DNA. A balanced t(11;22) carrier is healthy but can produce unbalanced gametes, causing miscarriages and affected children such as this one, who has an extra derivative chromosome 22 (Emanuel syndrome). A karyotype or FISH detects it."
         },
         {
           "text": "Trisomy of chromosome 18",
@@ -2993,7 +2993,7 @@
           "explanation": "This is the pattern of a noncompetitive inhibitor, which lowers Vmax (higher 1/Vmax) without changing Km (same -1/Km on the x-axis)."
         },
         {
-          "text": "Parallel lines with higher x- and y-intercepts",
+          "text": "Parallel lines with a higher y-intercept",
           "explanation": "Parallel lines describe an uncompetitive inhibitor, which binds only the enzyme-substrate complex and lowers both Vmax and Km."
         },
         {
@@ -3259,8 +3259,8 @@
       "discriminator": "CPS I requires N-acetylglutamate (NAGS deficiency treated with carglumic acid); CPS II (pyrimidines) does not.",
       "tags": [
         "biochemistry",
-        "metabolism",
-        "urea cycle"
+        "inborn errors",
+        "urea cycle disorders"
       ],
       "source": "Original question (qbank-player premade Biochemistry deck)"
     },
