@@ -600,7 +600,7 @@
     },
     {
       "id": "derm-018",
-      "stem": "A 52-year-old woman has a 9-mm asymmetric, irregularly bordered pigmented lesion excised from her upper back. Pathology confirms invasive melanoma. The report lists the lesion diameter, the number of colors, the degree of solar elastosis in the adjacent dermis and the vertical measurement from the top of the granular layer to the deepest tumor cell.\n\nWhich of the following features of the primary tumor is the most important predictor of her risk of metastasis?",
+      "stem": "A 52-year-old woman has a 9-mm asymmetric, irregularly bordered pigmented lesion excised from her upper back. Pathology confirms invasive melanoma. The report describes several clinical and histologic features of the tumor.\n\nWhich of the following features of the primary tumor is the most important predictor of her risk of metastasis?",
       "options": [
         {
           "text": "Lesion diameter",
@@ -1456,7 +1456,7 @@
         },
         {
           "text": "Protoporphyrinogen oxidase",
-          "explanation": "Variegate porphyria can cause identical skin blisters, but it also causes acute neurovisceral attacks. In a patient with hepatitis C, alcohol use and no attacks, PCT is far more likely."
+          "explanation": "Variegate porphyria can cause identical skin blisters and may also cause acute neurovisceral attacks, but it is a rare inherited disorder with high fecal protoporphyrin. Blisters triggered by hepatitis C and alcohol, with urine uroporphyrins, fit acquired PCT, the most common porphyria."
         },
         {
           "text": "Porphobilinogen deaminase",
@@ -1942,7 +1942,7 @@
         },
         {
           "text": "Permethrin cream",
-          "explanation": "Permethrin is a pediculicide and scabicide that blocks sodium channels in arthropod nerves. It does not treat yeast infections."
+          "explanation": "Permethrin is a pediculicide and scabicide that prolongs sodium channel opening in arthropod nerves, causing paralysis. It does not treat yeast infections."
         },
         {
           "text": "Nystatin cream",
@@ -2129,7 +2129,7 @@
         }
       ],
       "answer": 2,
-      "explanation": "**Leprosy** (Hansen disease) is caused by M. leprae, an acid-fast bacillus that grows best at cooler body temperatures (skin, peripheral nerves, nose, testes) and is acquired from prolonged close contact or, in the southern United States, armadillos. The clinical spectrum follows host immunity: tuberculoid (Th1, few anesthetic patches, positive lepromin skin test) to lepromatous (Th2, widespread lesions, many bacilli). Treatment is multidrug therapy with dapsone and rifampin, plus clofazimine for multibacillary disease.",
+      "explanation": "**Leprosy** (Hansen disease) is caused by M. leprae, an acid-fast bacillus that grows best at cooler body temperatures (skin, peripheral nerves, nose, testes) and is acquired from prolonged close contact or, in the southern United States, armadillos. The clinical spectrum follows host immunity: tuberculoid (Th1, few anesthetic patches, positive lepromin skin test) to lepromatous (Th2, widespread lesions, many bacilli). Treatment is multidrug therapy: dapsone and rifampin, with clofazimine added for multibacillary disease (the WHO now advises all three drugs for every case).",
       "discriminator": "Few anesthetic hypopigmented patches with granulomas and rare bacilli = tuberculoid leprosy (strong Th1); widespread nodules full of bacilli = lepromatous leprosy (Th2).",
       "tags": [
         "dermatology",
@@ -2550,7 +2550,7 @@
       ],
       "answer": 0,
       "explanation": "**Infantile hemangiomas** are benign GLUT1-positive tumors of endothelial cells. They are absent or subtle at birth, proliferate rapidly in the first months, plateau, and then involute slowly over years. In contrast, vascular malformations such as port-wine stains are present at birth and grow in proportion with the child without regressing. Large segmental facial hemangiomas raise concern for PHACE syndrome.",
-      "discriminator": "Hemangioma that grows after birth then involutes = infantile hemangioma (propranolol if it threatens vision, airway or ulcerates); present at birth and persistent = vascular malformation.",
+      "discriminator": "Vascular lesion that appears or grows rapidly after birth and then involutes = infantile hemangioma (propranolol if it threatens vision, airway or ulcerates); present at birth and persistent = vascular malformation.",
       "tags": [
         "dermatology",
         "pharmacology",

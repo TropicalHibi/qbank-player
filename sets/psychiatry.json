@@ -204,7 +204,7 @@
         }
       ],
       "answer": 4,
-      "explanation": "**Postpartum blues** affects up to 50% to 85% of new mothers, starts 2 to 3 days after delivery and resolves within 2 weeks. If symptoms persist beyond 2 weeks or meet criteria for a major depressive episode, the diagnosis becomes depression with peripartum onset. Hallucinations, delusions or confusion suggest postpartum psychosis, a psychiatric emergency.",
+      "explanation": "**Postpartum blues** affects about 50% to 85% of new mothers, starts 2 to 3 days after delivery and resolves within 2 weeks. If symptoms persist beyond 2 weeks or meet criteria for a major depressive episode, the diagnosis becomes depression with peripartum onset. Hallucinations, delusions or confusion suggest postpartum psychosis, a psychiatric emergency.",
       "discriminator": "Mood lability under 2 weeks with intact functioning = postpartum blues (reassure); 2 or more weeks of depressive symptoms = peripartum depression; psychosis = emergency.",
       "tags": [
         "psychiatry",
@@ -392,7 +392,7 @@
     },
     {
       "id": "psyc-012",
-      "stem": "A 28-year-old woman comes to the physician because of mood problems that recur every month. During the week before her menses she becomes markedly irritable, tearful and anxious, argues with her partner and has bloating and breast tenderness. Symptoms ease within a few days after her period starts, and she feels well during the rest of the cycle. Daily symptom ratings over 2 months confirm the pattern. The symptoms have caused serious problems at work. Physical examination and TSH are normal.\n\nWhich of the following is the most appropriate pharmacotherapy?",
+      "stem": "A 28-year-old woman comes to the physician because of mood problems that recur every month. During the week before her menses she becomes markedly irritable, tearful and anxious, argues with her partner, feels overwhelmed, has trouble concentrating and has bloating and breast tenderness. Symptoms ease within a few days after her period starts, and she feels well during the rest of the cycle. Daily symptom ratings over 2 months confirm the pattern. The symptoms have caused serious problems at work. Physical examination and TSH are normal.\n\nWhich of the following is the most appropriate pharmacotherapy?",
       "options": [
         {
           "text": "Lithium carbonate",
@@ -416,7 +416,7 @@
         }
       ],
       "answer": 2,
-      "explanation": "**Premenstrual dysphoric disorder** is a depressive disorder with at least 5 symptoms (at least one being marked lability, irritability, depressed mood or anxiety) in the final week before menses, improving within days of onset and minimal after menses, confirmed by prospective ratings over at least 2 cycles. SSRIs are first-line; combined oral contraceptives containing drospirenone are an alternative.",
+      "explanation": "**Premenstrual dysphoric disorder** is a depressive disorder with at least 5 symptoms (at least one being marked lability, irritability, depressed mood or anxiety) in the final week before menses, improving within a few days after menses begin and minimal or absent in the week after menses, confirmed by prospective ratings over at least 2 cycles. SSRIs are first-line; combined oral contraceptives containing drospirenone are an alternative.",
       "discriminator": "Impairing mood symptoms limited to the luteal phase = PMDD; first-line treatment is an SSRI (continuous or luteal-phase).",
       "tags": [
         "psychiatry",
@@ -1079,7 +1079,7 @@
         },
         {
           "text": "Prazosin",
-          "explanation": "Correct. Prazosin, a centrally acting alpha-1 antagonist, reduces trauma-related nightmares by dampening noradrenergic activity at night. It is started at a low dose at bedtime because of first-dose orthostatic hypotension."
+          "explanation": "Correct. Prazosin, an alpha-1 antagonist that crosses the blood-brain barrier, reduces trauma-related nightmares by dampening noradrenergic activity at night. It is started at a low dose at bedtime because of first-dose orthostatic hypotension."
         }
       ],
       "answer": 4,
@@ -1399,7 +1399,7 @@
         }
       ],
       "answer": 1,
-      "explanation": "**Somatic symptom disorder** is one or more distressing bodily symptoms with excessive thoughts, feelings or behaviors about them, persisting for more than 6 months. The symptoms are not intentionally produced. Management includes a consistent physician, scheduled visits, CBT and treating comorbid depression or anxiety, often with an SSRI or SNRI.",
+      "explanation": "**Somatic symptom disorder** is one or more distressing bodily symptoms with excessive thoughts, feelings or behaviors about them, persisting, typically for more than 6 months. The symptoms are not intentionally produced. Management includes a consistent physician, scheduled visits, CBT and treating comorbid depression or anxiety, often with an SSRI or SNRI.",
       "discriminator": "Real, distressing symptoms with excessive health-related behavior = somatic symptom disorder; manage with one physician and scheduled visits, not more tests.",
       "tags": [
         "psychiatry",
@@ -3170,7 +3170,7 @@
         },
         {
           "text": "Switch to a long-acting injectable antipsychotic such as paliperidone palmitate",
-          "explanation": "Correct. Long-acting injectables, given every 1 to 6 months depending on the product, ensure steady drug delivery, make missed doses visible to the care team and reduce relapse and rehospitalization in patients with poor adherence. Paliperidone is the active metabolite of risperidone, which he already tolerates."
+          "explanation": "Correct. Long-acting injectables, given every 2 weeks to 6 months depending on the product, ensure steady drug delivery, make missed doses visible to the care team and reduce relapse and rehospitalization in patients with poor adherence. Paliperidone is the active metabolite of risperidone, which he already tolerates."
         }
       ],
       "answer": 4,
@@ -3422,7 +3422,7 @@
         },
         {
           "text": "Rising serum creatinine",
-          "explanation": "Renal monitoring is routine with lithium. Clozapine is not nephrotoxic."
+          "explanation": "Renal monitoring is routine with lithium. Clozapine does not need routine creatinine monitoring."
         }
       ],
       "answer": 2,

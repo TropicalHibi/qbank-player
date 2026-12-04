@@ -117,7 +117,7 @@
           "explanation": "Correct. The flap of septum primum normally seals against the septum secundum after birth. If they never fuse, a patent foramen ovale stays functionally closed until right atrial pressure rises, as during Valsalva, letting a venous clot cross to the systemic side."
         },
         {
-          "text": "Limited resorption of the septum primum",
+          "text": "Excessive resorption of the septum primum",
           "explanation": "Excessive resorption of the septum primum creates a true ostium secundum ASD, a fixed hole with continuous left-to-right shunting and a fixed split S2, not a flap that opens only with strain."
         },
         {
@@ -1339,8 +1339,8 @@
         }
       ],
       "answer": 2,
-      "explanation": "**Medial calcific sclerosis (Monckeberg)** is common in the elderly, diabetes and chronic kidney disease. Because it spares the intima and the lumen, it usually causes no symptoms. Its main clinical importance is that noncompressible arteries give a falsely high ankle-brachial index (above 1.3), which can mask coexisting peripheral arterial disease.",
-      "discriminator": "Pipestem calcified arteries with normal flow and ABI above 1.3 = medial calcific sclerosis; intimal plaque narrowing the lumen = atherosclerosis.",
+      "explanation": "**Medial calcific sclerosis (Monckeberg)** is common in the elderly, diabetes and chronic kidney disease. Because it spares the intima and the lumen, it usually causes no symptoms. Its main clinical importance is that noncompressible arteries give a falsely high ankle-brachial index (above 1.4), which can mask coexisting peripheral arterial disease.",
+      "discriminator": "Pipestem calcified arteries with normal flow and ABI above 1.4 = medial calcific sclerosis; intimal plaque narrowing the lumen = atherosclerosis.",
       "tags": [
         "cardiovascular",
         "pathology",
@@ -1460,7 +1460,7 @@
       "options": [
         {
           "text": "Rupture of the left ventricular free wall",
-          "explanation": "Correct. Free wall rupture occurs most often within the first 2 weeks after MI (classically 5 to 14 days), when macrophages have softened the necrotic wall. Blood fills the pericardium and causes tamponade and pulseless electrical activity."
+          "explanation": "Correct. Free wall rupture occurs most often within the first 2 weeks after MI (classically 3 to 14 days), when macrophages have softened the necrotic wall. Blood fills the pericardium and causes tamponade and pulseless electrical activity."
         },
         {
           "text": "Rupture of the interventricular septum",
@@ -2559,7 +2559,7 @@
     },
     {
       "id": "cv-073",
-      "stem": "A 72-year-old man has had several episodes of lightheadedness over the past month. His pulse is 48/min and irregular. A rhythm strip shows sinus P waves at 80/min with a constant PR interval of 0.18 s; intermittently, a P wave is not followed by a QRS complex, without any lengthening of the PR interval beforehand. The conducted QRS complexes are wide, with a right bundle branch block pattern. He takes no medications.\n\nWhich of the following is the most appropriate management?",
+      "stem": "A 72-year-old man has had several episodes of lightheadedness over the past month. His pulse is 60/min and irregular. A rhythm strip shows sinus P waves at 80/min with a constant PR interval of 0.18 s; intermittently, a P wave is not followed by a QRS complex, without any lengthening of the PR interval beforehand. The conducted QRS complexes are wide, with a right bundle branch block pattern. He takes no medications.\n\nWhich of the following is the most appropriate management?",
       "options": [
         {
           "text": "Reassurance and observation",

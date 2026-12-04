@@ -258,7 +258,7 @@
         },
         {
           "text": "Predominantly Hb Barts (gamma4)",
-          "explanation": "Hb Barts dominates in alpha-thalassemia major (four-gene deletion), which causes hydrops fetalis and is generally fatal in utero, not illness at 6 months."
+          "explanation": "Hb Barts dominates in alpha-thalassemia major (four-gene deletion), which causes hydrops fetalis and is generally fatal in utero, not anemia that appears months after birth."
         },
         {
           "text": "Mostly HbF with little or no HbA",
@@ -1254,7 +1254,7 @@
         }
       ],
       "answer": 4,
-      "explanation": "**Uremic platelet dysfunction** is a qualitative platelet defect, so bleeding time is prolonged while the count, PT and PTT are normal. Anemia makes it worse, because fewer red cells push platelets less toward the vessel wall. Management includes dialysis, desmopressin (which raises vWF and factor VIII), correcting anemia and, for longer effect, conjugated estrogens.",
+      "explanation": "**Uremic platelet dysfunction** is a qualitative platelet defect, so bleeding time is prolonged while the count, PT and PTT are normal. Anemia makes it worse, because with fewer red cells in the flowing blood, platelets are pushed less toward the vessel wall. Management includes dialysis, desmopressin (which raises vWF and factor VIII), correcting anemia and, for longer effect, conjugated estrogens.",
       "discriminator": "Long bleeding time with normal count, PT and PTT in renal failure = uremic platelet dysfunction (treat with dialysis or desmopressin).",
       "tags": [
         "hematology and oncology",
@@ -2700,7 +2700,7 @@
     },
     {
       "id": "ho-078",
-      "stem": "A 62-year-old man undergoes surgical resection of a stage II adenocarcinoma. His preoperative carcinoembryonic antigen (CEA) level was 18 ng/mL (N < 3), and 6 weeks after surgery it is 1.8 ng/mL. He asks how this test will be used in his care.\n\nWhich of the following is the most appropriate use of this tumor marker for this patient?",
+      "stem": "A 62-year-old man undergoes surgical resection of a stage II adenocarcinoma of the colon. His preoperative carcinoembryonic antigen (CEA) level was 18 ng/mL (N < 3), and 6 weeks after surgery it is 1.8 ng/mL. He asks how this test will be used in his care.\n\nWhich of the following is the most appropriate use of this tumor marker for this patient?",
       "options": [
         {
           "text": "Screening his adult children for cancer",
@@ -3330,7 +3330,7 @@
     },
     {
       "id": "ho-096",
-      "stem": "A 34-year-old woman comes to the physician because of 3 months of progressive shortness of breath, orthopnea and leg swelling. Two years ago, she completed treatment for Hodgkin lymphoma with doxorubicin, bleomycin, vinblastine and dacarbazine, and she remains in remission. There is an S3 gallop and bilateral crackles. Echocardiography shows a dilated left ventricle with an ejection fraction of 28%. Pulmonary function tests show a normal diffusing capacity.\n\nWhich of the following drugs is the most likely cause of her condition?",
+      "stem": "A 34-year-old woman comes to the physician because of 3 months of progressive shortness of breath, orthopnea and leg swelling. Two years ago, she completed treatment for Hodgkin lymphoma with the ABVD regimen, and she remains in remission. There is an S3 gallop and bilateral crackles. Echocardiography shows a dilated left ventricle with an ejection fraction of 28%. Pulmonary function tests show a normal diffusing capacity.\n\nWhich of the following drugs is the most likely cause of her condition?",
       "options": [
         {
           "text": "Bleomycin",
@@ -3350,12 +3350,12 @@
         },
         {
           "text": "Cyclophosphamide",
-          "explanation": "Very high doses can cause an acute hemorrhagic myocarditis, but cyclophosphamide was not part of her regimen."
+          "explanation": "Cyclophosphamide is part of other lymphoma regimens (CHOP, BEACOPP), not ABVD. Very high doses cause an acute hemorrhagic myocarditis, not dilated cardiomyopathy years later."
         }
       ],
       "answer": 2,
       "explanation": "**Doxorubicin** and daunorubicin intercalate into DNA, inhibit topoisomerase II and generate free radicals. Cardiotoxicity is related to lifetime cumulative dose, so cardiac function is assessed before and during treatment. Dexrazoxane, an iron chelator, reduces the risk. Other toxicities include myelosuppression, alopecia and tissue necrosis if the drug extravasates.",
-      "discriminator": "Dilated cardiomyopathy years after chemotherapy = anthracycline (doxorubicin); pulmonary fibrosis = bleomycin.",
+      "discriminator": "Dilated cardiomyopathy years after chemotherapy = anthracycline (doxorubicin, the A in ABVD); pulmonary fibrosis = bleomycin.",
       "tags": [
         "hematology and oncology",
         "pharmacology",
