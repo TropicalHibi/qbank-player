@@ -9,11 +9,11 @@
       "options": [
         {
           "text": "Embryonic stage, with the lung bud branching from the foregut",
-          "explanation": "The embryonic stage (about weeks 3 to 8) forms the lung bud and the main and segmental bronchi. A fetus at 22 weeks is well past it."
+          "explanation": "The embryonic stage (about weeks 4 to 7) forms the lung bud and the main and segmental bronchi. A fetus at 22 weeks is well past it."
         },
         {
           "text": "Pseudoglandular stage, with conducting airways down to the terminal bronchioles",
-          "explanation": "The pseudoglandular stage (about weeks 5 to 17) builds the conducting tree to the terminal bronchioles. There are no respiratory units, so a fetus at this stage cannot breathe at all."
+          "explanation": "The pseudoglandular stage (about weeks 5 to 16) builds the conducting tree to the terminal bronchioles. There are no respiratory units, so a fetus at this stage cannot breathe at all."
         },
         {
           "text": "Saccular stage, with terminal sacs and abundant surfactant",
@@ -21,7 +21,7 @@
         },
         {
           "text": "Canalicular stage, with respiratory bronchioles and growing capillaries",
-          "explanation": "Correct. The canalicular stage (about weeks 16 to 25) forms respiratory bronchioles and alveolar ducts, and capillaries grow close to the airways. Gas exchange becomes barely possible only near its end, around 24 to 25 weeks, so a birth at 22 weeks is usually not survivable."
+          "explanation": "Correct. The canalicular stage (about weeks 16 to 24) forms respiratory bronchioles and alveolar ducts, and capillaries grow close to the airways. Gas exchange becomes barely possible only at its end, around 24 to 25 weeks, so a birth at 22 weeks is usually not survivable."
         },
         {
           "text": "Alveolar stage, with true alveoli multiplying",
@@ -29,8 +29,8 @@
         }
       ],
       "answer": 3,
-      "explanation": "Lung development runs **embryonic → pseudoglandular → canalicular → saccular → alveolar**. Respiration is first possible at the end of the canalicular stage (about 25 weeks), when respiratory bronchioles and capillaries meet. Type II pneumocytes appear and surfactant production rises through the saccular stage, so lung maturity rather than size limits survival of extremely preterm infants.",
-      "discriminator": "Conducting airways only = pseudoglandular (5-17 wk, no breathing); respiratory bronchioles + capillaries = canalicular (16-25 wk, breathing just possible at the end); terminal sacs = saccular; true alveoli = alveolar (36 wk to childhood).",
+      "explanation": "Lung development runs **embryonic → pseudoglandular → canalicular → saccular → alveolar**. Respiration is first possible at the end of the canalicular stage (about 24 to 25 weeks), when respiratory bronchioles and capillaries meet. Type II pneumocytes first appear late in the canalicular stage (around week 20), and surfactant production rises through the saccular stage, so lung maturity rather than size limits survival of extremely preterm infants.",
+      "discriminator": "Conducting airways only = pseudoglandular (5-16 wk, no breathing); respiratory bronchioles + capillaries = canalicular (16-24 wk, breathing just possible at the end); terminal sacs = saccular (24 wk to birth); true alveoli = alveolar (36 wk to childhood).",
       "tags": [
         "respiratory",
         "embryology",
@@ -169,7 +169,7 @@
         }
       ],
       "answer": 2,
-      "explanation": "The airway epithelium changes from pseudostratified ciliated columnar with goblet cells in the bronchi to simple cuboidal in the terminal bronchioles, where **club cells** take over secretory and detoxifying roles. Cilia continue to the respiratory bronchioles; goblet cells stop at the terminal bronchioles, and cartilage stops at the bronchi.",
+      "explanation": "The airway epithelium changes from pseudostratified ciliated columnar with goblet cells in the bronchi to simple cuboidal in the terminal bronchioles, where **club cells** take over secretory and detoxifying roles. Cilia continue to the respiratory bronchioles; goblet cells thin out in the bronchioles and are essentially gone by the terminal bronchioles, and cartilage stops at the bronchi.",
       "discriminator": "Nonciliated dome-shaped bronchiolar cell with P450 = club cell; mucus in larger airways = goblet cell; dense-core granules = neuroendocrine cell.",
       "tags": [
         "respiratory",
@@ -1382,7 +1382,7 @@
         },
         {
           "text": "FEV1/FVC normal, TLC decreased, DLCO decreased",
-          "explanation": "A low DLCO with restriction points to disease of the lung tissue itself, such as pulmonary fibrosis."
+          "explanation": "A low DLCO with restriction points to disease of the lung tissue itself, such as pulmonary fibrosis. In kyphoscoliosis the uncorrected DLCO may be slightly low only because the lungs are small; corrected for alveolar volume it is normal."
         },
         {
           "text": "FEV1/FVC normal, TLC decreased, DLCO normal",
@@ -1464,7 +1464,7 @@
         }
       ],
       "answer": 0,
-      "explanation": "**Silicosis** (sandblasting, mining, quarrying, foundries, engineered stone) causes fibrotic nodules in the upper lobes and **eggshell calcification** of hilar nodes. Silica activates the NLRP3 inflammasome in macrophages, which drives fibrosis, and impairs their antimycobacterial function. Silica is also a probable lung carcinogen.",
+      "explanation": "**Silicosis** (sandblasting, mining, quarrying, foundries, engineered stone) causes fibrotic nodules in the upper lobes and **eggshell calcification** of hilar nodes. Silica activates the NLRP3 inflammasome in macrophages, which drives fibrosis, and impairs their antimycobacterial function. Silica is also a lung carcinogen.",
       "discriminator": "Upper-lobe nodules + eggshell calcification of hilar nodes in a sandblaster/miner = silicosis → ↑ TB risk.",
       "tags": [
         "respiratory",
@@ -1973,7 +1973,7 @@
         },
         {
           "text": "A transudate from decreased plasma oncotic pressure",
-          "explanation": "Hypoalbuminemic states such as cirrhosis and nephrotic syndrome cause transudates, which fail Light's criteria."
+          "explanation": "Hypoalbuminemic states such as cirrhosis and nephrotic syndrome cause transudates, which meet none of Light's criteria."
         },
         {
           "text": "A chylous effusion from lymphatic leakage",
@@ -2073,8 +2073,8 @@
       "stem": "A 52-year-old man with ARDS from severe pneumonia is intubated in the intensive care unit. His predicted body weight is 70 kg. He is on volume-controlled ventilation with a tidal volume of 840 mL, a PEEP of 5 cm H2O and an FiO2 of 0.8, and his plateau pressure is 36 cm H2O.\n\nWhich change in ventilator management is most likely to improve his survival?",
       "options": [
         {
-          "text": "Increase the tidal volume to 12 mL/kg to recruit collapsed alveoli",
-          "explanation": "Large tidal volumes overstretch the remaining normal alveoli (volutrauma) and increase mortality in ARDS."
+          "text": "Increase the tidal volume further to recruit collapsed alveoli",
+          "explanation": "He is already at 12 mL/kg. Large tidal volumes overstretch the remaining normal alveoli (volutrauma) and increase mortality in ARDS."
         },
         {
           "text": "Reduce PEEP to zero to lower airway pressures",
@@ -2362,7 +2362,7 @@
         },
         {
           "text": "Clindamycin",
-          "explanation": "Correct. Clindamycin covers the oral anaerobes (Peptostreptococcus, Prevotella, Fusobacterium) and streptococci that cause aspiration lung abscesses above the diaphragm. A β-lactam/β-lactamase inhibitor such as ampicillin-sulbactam is an equally good choice."
+          "explanation": "Correct. Clindamycin covers the oral anaerobes (Peptostreptococcus, Prevotella, Fusobacterium) and streptococci that cause aspiration lung abscesses above the diaphragm. A β-lactam/β-lactamase inhibitor such as ampicillin-sulbactam is an equally good choice and is often preferred today."
         },
         {
           "text": "Vancomycin",
@@ -2910,7 +2910,7 @@
     },
     {
       "id": "resp-084",
-      "stem": "A 74-year-old man with poorly controlled hypertension has brisk bleeding from both nostrils and blood running down the back of his throat. Firm pressure on the soft part of the nose for 15 minutes does not stop it, and no anterior bleeding site is seen. The bleeding is controlled with a posterior nasal balloon.\n\nWhich artery is the most likely source of this bleeding?",
+      "stem": "A 74-year-old man with poorly controlled hypertension has brisk bleeding from both nostrils and blood running down the back of his throat. Firm pressure on the soft part of the nose for 15 minutes does not stop it, and no anterior bleeding site is seen. The bleeding is controlled with a posterior nasal balloon.\n\nWhich vessel is the most likely source of this bleeding?",
       "options": [
         {
           "text": "Anterior ethmoidal artery",
@@ -3074,7 +3074,7 @@
         }
       ],
       "answer": 1,
-      "explanation": "**Inhaled corticosteroids** are the foundation of asthma control: they reduce inflammatory gene transcription, cytokines and eosinophils and are the main way to prevent exacerbations and death. Current guidelines favor including an ICS from the start, even in mild asthma. Treatment then steps up (higher dose, add LABA, then LAMA or a biologic) according to control.",
+      "explanation": "**Inhaled corticosteroids** are the foundation of asthma control: they reduce inflammatory gene transcription, cytokines and eosinophils and are the main way to prevent exacerbations and death. Current guidelines favor including an ICS from the start, even in mild asthma. Treatment then steps up according to control (add a LABA, raise the ICS dose, then add a LAMA or a biologic).",
       "discriminator": "Uncontrolled asthma on SABA alone → add low-dose inhaled corticosteroid; never LABA alone.",
       "tags": [
         "respiratory",
@@ -3299,7 +3299,7 @@
       "options": [
         {
           "text": "Competitive antagonism of endothelin-1 receptors",
-          "explanation": "Correct. Bosentan blocks endothelin-1 receptors (ETA and ETB), preventing this potent vasoconstrictor and mitogen from acting on pulmonary arteries. It is hepatotoxic and teratogenic, so it requires monitoring and a restricted distribution program."
+          "explanation": "Correct. Bosentan blocks endothelin-1 receptors (ETA and ETB), preventing this potent vasoconstrictor and mitogen from acting on pulmonary arteries. It is hepatotoxic and teratogenic, so liver tests and pregnancy tests are checked monthly."
         },
         {
           "text": "Inhibition of phosphodiesterase-5",
@@ -3389,7 +3389,7 @@
         }
       ],
       "answer": 4,
-      "explanation": "**First-generation antihistamines** (diphenhydramine, doxylamine, chlorpheniramine, hydroxyzine, promethazine) cross the blood-brain barrier and block muscarinic, α-adrenergic and serotonin receptors, causing sedation, delirium and urinary retention. They are on the Beers list of drugs to avoid in older adults. **Second-generation** agents (loratadine, cetirizine, fexofenadine) are preferred for allergic rhinitis.",
+      "explanation": "**First-generation antihistamines** (diphenhydramine, doxylamine, chlorpheniramine, hydroxyzine, promethazine) cross the blood-brain barrier and block muscarinic, α-adrenergic and serotonin receptors, causing sedation, delirium and urinary retention. They are on the Beers list of drugs to avoid in older adults. **Second-generation** agents (loratadine, cetirizine, fexofenadine) are the preferred oral antihistamines, and an intranasal corticosteroid is the most effective single treatment for allergic rhinitis.",
       "discriminator": "First-generation antihistamines = sedation + anticholinergic effects (avoid in elderly); second-generation (loratadine, fexofenadine) = minimal.",
       "tags": [
         "respiratory",
