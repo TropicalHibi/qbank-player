@@ -2419,7 +2419,7 @@
         },
         {
           "text": "Erosion of bone ends into a pencil-in-cup deformity at the distal interphalangeal joints",
-          "explanation": "Correct. Psoriatic arthritis combines bone erosion with new bone formation. Erosion of the proximal phalanx end into a pencil point that sits in a widened, cupped distal phalanx base is characteristic, along with periostitis and sometimes severe resorption (arthritis mutilans)."
+          "explanation": "Correct. Psoriatic arthritis combines bone erosion with new bone formation. Erosion of the head of the middle phalanx into a pencil point that sits in a widened, cupped base of the distal phalanx is characteristic, along with periostitis and sometimes severe resorption (arthritis mutilans)."
         },
         {
           "text": "Osteophytes and joint space narrowing at the distal interphalangeal joints without erosions",
@@ -2593,7 +2593,7 @@
       "options": [
         {
           "text": "Rheumatoid arthritis",
-          "explanation": "Early rheumatoid arthritis can look identical, but this began abruptly after a classroom outbreak, and the diagnosis requires symptoms beyond 6 weeks. Persistence beyond a few weeks would warrant reevaluation."
+          "explanation": "Early rheumatoid arthritis can look identical, but this began abruptly after a classroom outbreak and has lasted only 1 week, while rheumatoid arthritis is typically diagnosed once synovitis has persisted for at least 6 weeks. Persistence beyond a few weeks would warrant reevaluation."
         },
         {
           "text": "Parvovirus B19 infection",
@@ -2911,7 +2911,7 @@
     },
     {
       "id": "msk-083",
-      "stem": "A 48-year-old man has had 3 months of progressive symmetric weakness of his shoulders and hips. He has trouble climbing stairs and lifting boxes overhead. He has no rash, ptosis or sensory symptoms, and he takes no medications. Strength is 4/5 in the deltoids and hip flexors, with normal distal strength and reflexes. Serum creatine kinase is 4,800 U/L, and anti-Jo-1 antibodies are positive.\n\nA muscle biopsy is most likely to show which of the following?",
+      "stem": "A 48-year-old man has had 3 months of progressive symmetric weakness of his shoulders and hips. He has trouble climbing stairs and lifting boxes overhead. He has no rash, ptosis or sensory symptoms, and he takes no medications. Strength is 4/5 in the deltoids and hip flexors, with normal distal strength and reflexes. Serum creatine kinase is 4,800 U/L.\n\nA muscle biopsy is most likely to show which of the following?",
       "options": [
         {
           "text": "Atrophy of fibers at the edges of fascicles with perivascular CD4+ T cells and B cells",
@@ -2935,7 +2935,7 @@
         }
       ],
       "answer": 3,
-      "explanation": "**Polymyositis** is an inflammatory myopathy causing subacute symmetric proximal weakness with a high CK and no rash. It is a cell-mediated (CD8+ T cell) process within the endomysium, whereas dermatomyositis targets vessels and fascicle edges. Anti-Jo-1 (a tRNA synthetase) marks the antisynthetase syndrome: myositis, interstitial lung disease, arthritis, Raynaud phenomenon and mechanic's hands. Treatment is glucocorticoids, often with methotrexate or azathioprine.",
+      "explanation": "**Polymyositis** is an inflammatory myopathy causing subacute symmetric proximal weakness with a high CK and no rash. It is a cell-mediated (CD8+ T cell) process within the endomysium, whereas dermatomyositis targets vessels and fascicle edges. Anti-Jo-1 (against a tRNA synthetase), when present, marks the antisynthetase syndrome: myositis, interstitial lung disease, arthritis, Raynaud phenomenon and mechanic's hands. Treatment is glucocorticoids, often with methotrexate or azathioprine.",
       "discriminator": "Polymyositis = endomysial CD8+ T cells invading fibers; dermatomyositis = perifascicular atrophy with perivascular CD4+ cells; inclusion body myositis = rimmed vacuoles.",
       "tags": [
         "musculoskeletal",

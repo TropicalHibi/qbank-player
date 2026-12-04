@@ -1225,7 +1225,7 @@
     },
     {
       "id": "bst-036",
-      "stem": "A public health program tests pregnant women for HIV with a fourth-generation antigen/antibody immunoassay. Women with a reactive result have a second, different assay (an HIV-1/HIV-2 antibody differentiation assay) on the same sample. HIV infection is diagnosed only if both assays are positive; discordant results are sent for further testing.\n\nCompared with using the first assay alone, which of the following best describes the effect of this two-step algorithm?",
+      "stem": "A public health program tests pregnant women for HIV with a fourth-generation antigen/antibody immunoassay. Women with a reactive result have a second, different assay (an HIV-1/HIV-2 antibody differentiation assay) on the same sample. A woman is reported as HIV-positive from these two assays only if both are positive; a reactive first assay with a negative or indeterminate second assay is resolved with HIV-1 nucleic acid testing.\n\nCompared with using the first assay alone, which of the following best describes the effect of this two-step algorithm?",
       "options": [
         {
           "text": "Higher specificity and higher positive predictive value",
@@ -1572,7 +1572,7 @@
     },
     {
       "id": "bst-046",
-      "stem": "At the start of the year, a nursing director tells unit managers that a randomly chosen 20% of their newly hired nurses scored in the top tier on a clinical aptitude test; in fact, the test scores were never reviewed and the nurses were chosen by lottery. The managers give these nurses more feedback and more complex assignments. At 1 year, the chosen nurses score significantly higher than the other new nurses on an objective, independently graded skills examination.\n\nWhich of the following best explains the difference in performance?",
+      "stem": "At the start of the year, a nursing director gives unit managers the names of 20% of their newly hired nurses and says that these nurses scored in the top tier on a clinical aptitude test. In fact, the test scores were never reviewed, and the named nurses were chosen by lottery. The managers give these nurses more feedback and more complex assignments. At 1 year, the chosen nurses score significantly higher than the other new nurses on an objective, independently graded skills examination.\n\nWhich of the following best explains the difference in performance?",
       "options": [
         {
           "text": "Hawthorne effect",
@@ -3129,7 +3129,7 @@
     },
     {
       "id": "bst-091",
-      "stem": "A healthy 52-year-old woman comes to her primary care physician for a routine health maintenance visit. She has no symptoms and takes no medications. Several services are recommended for her today.\n\nWhich of the following is an example of primary prevention?",
+      "stem": "A 52-year-old woman comes to her primary care physician for a routine health maintenance visit. She had a total knee replacement for osteoarthritis 1 year ago and still attends physical therapy; she has no other medical problems and takes no medications. Several services are recommended for her today.\n\nWhich of the following is an example of primary prevention?",
       "options": [
         {
           "text": "Recombinant zoster vaccination",
@@ -3148,7 +3148,7 @@
           "explanation": "Screening detects existing infection so that it can be treated before complications develop, which is secondary prevention."
         },
         {
-          "text": "Physical therapy after her knee replacement last year",
+          "text": "Continued physical therapy after her knee replacement",
           "explanation": "Rehabilitation reduces disability from established disease, which is tertiary prevention."
         }
       ],
@@ -3211,7 +3211,7 @@
         },
         {
           "text": "Secondary prevention",
-          "explanation": "Secondary prevention detects disease early in asymptomatic people, for example screening for hypertension or atrial fibrillation."
+          "explanation": "Secondary prevention detects disease early in asymptomatic people, for example screening for hypertension or diabetes."
         },
         {
           "text": "Quaternary prevention",
