@@ -18,5 +18,60 @@
     "file": "gi.json",
     "title": "GI: 100 High-Yield Questions",
     "count": 100
+  },
+  {
+    "file": "biochem.json",
+    "title": "Biochemistry: 100 High-Yield Questions",
+    "count": 100
+  },
+  {
+    "file": "biostats.json",
+    "title": "Biostatistics and Epidemiology: 100 High-Yield Questions",
+    "count": 100
+  },
+  {
+    "file": "cardio.json",
+    "title": "Cardiovascular: 100 High-Yield Questions",
+    "count": 100
+  },
+  {
+    "file": "derm.json",
+    "title": "Dermatology: 100 High-Yield Questions",
+    "count": 100
+  },
+  {
+    "file": "hemeonc.json",
+    "title": "Hematology and Oncology: 100 High-Yield Questions",
+    "count": 100
+  },
+  {
+    "file": "msk.json",
+    "title": "Musculoskeletal: 100 High-Yield Questions",
+    "count": 100
+  },
+  {
+    "file": "neuro.json",
+    "title": "Neurology: 100 High-Yield Questions",
+    "count": 100
+  },
+  {
+    "file": "psychiatry.json",
+    "title": "Psychiatry: 100 High-Yield Questions",
+    "count": 100
+  },
+  {
+    "file": "psychology.json",
+    "title": "Psychology and Behavioral Science: 100 High-Yield Questions",
+    "count": 100
+  },
+  {
+    "file": "renal.json",
+    "title": "Renal: 100 High-Yield Questions",
+    "count": 100
+  },
+  {
+    "file": "respiratory.json",
+    "title": "Respiratory: 100 High-Yield Questions",
+    "count": 100
   }
 ]
